@@ -21,6 +21,11 @@ const seederServer = await createSeederServer({
   silent: true,
 });
 
+// Mastra rotaları (/api/*) — seederServer gibi ayrı bir Elysia instance'ında hazırlanır
+const mastraApp = new Elysia();
+const mastraServer = new MastraServer({ app: mastraApp, mastra });
+await mastraServer.init();
+
 const app = new Elysia({
   // Websocket configuration should be set in this Elysia instance, others will be ignored
   websocket: {
@@ -45,12 +50,10 @@ const app = new Elysia({
     app.guard(authSwagger, (app) =>
       app.use(auth(PERMISSIONS.SYSTEM_ADMINISTRATION.SEED_DATA)).use(seederServer),
     ),
+  )
+  .group('', (app) =>
+    app.guard(authSwagger, (app) => app.use(auth(PERMISSIONS.VLM.USE)).use(mastraApp)),
   );
-
-// Mastra rotaları (/api/*) — listen'dan önce init edilmeli
-// Cast: app'in derin tipi Eden tip üretiminde TS2589 hatasına yol açıyor (sadece tip seviyesinde)
-const mastraServer = new MastraServer({ app: app as unknown as Elysia, mastra });
-await mastraServer.init();
 
 app.listen({
   hostname: process.env.HOSTNAME || 'localhost',

@@ -404,6 +404,17 @@ export const PERMISSIONS = {
       hiddenOn: true,
     },
   },
+
+  // ====================================================================
+  // 🤖 VLM (Mastra Agent)
+  // ====================================================================
+  VLM: {
+    USE: {
+      key: 'vlm:use',
+      description: 'VLM Agent Kullan',
+      scopes: [GLOBAL],
+    },
+  },
 } as const satisfies Record<string, Record<string, GenericPermissionObject>>;
 
 export const PERMISSION_KEYS = [
@@ -516,6 +527,15 @@ export const PERMISSION_GROUPS = {
     key: 'file-library-assets',
     description: 'Dosya Yönetimi',
     permissions: Object.values(PERMISSIONS.FILE_LIBRARY_ASSETS),
+  },
+
+  // ====================================================================
+  // 🤖 VLM (Mastra Agent)
+  // ====================================================================
+  VLM: {
+    key: 'vlm',
+    description: 'VLM Agent',
+    permissions: Object.values(PERMISSIONS.VLM),
   },
 } as const satisfies Record<
   string,
