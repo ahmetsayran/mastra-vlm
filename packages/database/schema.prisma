@@ -68,6 +68,7 @@ enum FileLibraryAssetType {
   SCHOOL_LOGO
   PRODUCT_BRAND_LOGO
   SCHOOL_BRAND_LOGO
+  VLM_IMAGE
 
   @@map("file_library_asset_type")
 }
@@ -168,6 +169,7 @@ model User {
   company         Company[]        @relation("CompanyToOwner")
   CompanyMember   CompanyMember[]  @relation("UserToCompanyMember")
   projects        Project[]        @relation("ProjectToUser")
+  vlmAnalyses     VlmAnalysis[]    @relation("VlmAnalysisToUser")
 
   @@index([deletedAt])
   @@index([scope])
@@ -550,6 +552,8 @@ model FileLibraryAsset {
 
   user User[]
 
+  vlmAnalyses VlmAnalysis[] @relation("VlmAnalysisToFileLibraryAsset")
+
   @@map("file_library_assets")
 }
 
@@ -693,4 +697,34 @@ model Project {
   @@index([status])
   @@index([deletedAt])
   @@map("projects")
+}
+
+// VlmAnalysis - VLM agent'ının bir görsel üzerindeki analiz sonucu
+model VlmAnalysis {
+  /// @prismabox.hide
+  id   Int    @id @default(autoincrement())
+  uuid String @unique @default(uuid())
+
+  /// @prismabox.options{minLength:1,maxLength:2000}
+  prompt String @db.Text
+  result String @db.Text
+  model  String @db.VarChar(255)
+
+  imageAsset   FileLibraryAsset @relation("VlmAnalysisToFileLibraryAsset", fields: [imageAssetId], references: [id], onDelete: Cascade)
+  /// @prismabox.hide
+  imageAssetId Int              @map("image_asset_id")
+
+  createdBy   User   @relation("VlmAnalysisToUser", fields: [createdById], references: [id], onDelete: Cascade)
+  /// @prismabox.hide
+  createdById String @map("created_by_id")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  /// @prismabox.input.hide
+  deletedAt DateTime? @map("deleted_at")
+
+  @@index([createdById])
+  @@index([imageAssetId])
+  @@index([deletedAt])
+  @@map("vlm_analyses")
 }

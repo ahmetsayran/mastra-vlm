@@ -57,6 +57,14 @@ export const FILE_LIBRARY_ASSET_TYPE_RULES = {
     validationRules: FILE_LIBRARY_ASSET_IMAGE_RULES,
     pathPrefix: ['school-brands', 'logos'],
   },
+  //VLM_IMAGE (VLM modelinin okuyabildiği formatlar)
+  [FileLibraryAssetType.VLM_IMAGE]: {
+    validationRules: {
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+      maxSize: 10 * 1024 * 1024, // 10MB
+    },
+    pathPrefix: ['vlm', 'images'],
+  },
 };
 
 export const normalizeMimeType = (mimeType: string) => {

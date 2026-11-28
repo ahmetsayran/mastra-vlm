@@ -32,6 +32,7 @@ const FileLibraryAssetTypeEnum = {
   SCHOOL_LOGO: 'SCHOOL_LOGO',
   PRODUCT_BRAND_LOGO: 'PRODUCT_BRAND_LOGO',
   SCHOOL_BRAND_LOGO: 'SCHOOL_BRAND_LOGO',
+  VLM_IMAGE: 'VLM_IMAGE',
 } satisfies Record<FileLibraryAssetCreateInput["type"], FileLibraryAssetCreateInput["type"]>;
 
 

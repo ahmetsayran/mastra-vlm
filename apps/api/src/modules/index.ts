@@ -7,6 +7,7 @@ import { systemAdministrationController } from './system-administration';
 import { usersController } from './users';
 import { companiesController } from './companies';
 import projectsController from './projects';
+import { vlmAnalysesController } from './vlm-analyses';
 
 const app = new Elysia()
   .use(systemAdministrationController)
@@ -17,6 +18,7 @@ const app = new Elysia()
   .use(locationsController)
   .use(companiesController)
   .use(fileLibraryAssetsController)
+  .use(vlmAnalysesController)
   .get(
     '/',
     () => ({
@@ -46,6 +48,7 @@ export const swaggerTags: { name: string; description: string }[] = [
   { name: 'Region', description: 'Region endpoints' },
   { name: 'Subregion', description: 'Subregion endpoints' },
   { name: 'File Library Assets', description: 'File Library Assets endpoints' },
+  { name: 'VLM Analysis', description: 'VLM görsel analiz endpoints' },
 ];
 
 export default app;

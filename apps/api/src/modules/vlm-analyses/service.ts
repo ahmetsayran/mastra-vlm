@@ -1,0 +1,115 @@
+import prisma from '@onlyjs/db';
+import { FileLibraryAssetType } from '@onlyjs/db/client';
+import { mastra } from '../../mastra';
+import { BadGatewayException, NotFoundException, UnprocessableEntityException } from '../../utils';
+import { PaginationService } from '../../utils/pagination';
+import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
+import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery } from './types';
+
+const DEFAULT_PROMPT = 'Bu fotoğrafı detaylı şekilde analiz et.';
+
+const imageAssetSelect = {
+  imageAsset: {
+    select: {
+      uuid: true,
+      path: true,
+    },
+  },
+} as const;
+
+export abstract class VlmAnalysesService {
+  static async index(query: VlmAnalysisIndexQuery, userId: string) {
+    const { skip, perPage } = PaginationService.getPaginationParams(query);
+
+    const where = { createdById: userId, deletedAt: null };
+
+    const [data, total] = await Promise.all([
+      prisma.vlmAnalysis.findMany({
+        where,
+        skip,
+        take: perPage,
+        orderBy: { createdAt: 'desc' },
+        include: imageAssetSelect,
+      }),
+      prisma.vlmAnalysis.count({ where }),
+    ]);
+
+    return { data, total };
+  }
+
+  static async show(uuid: string, userId: string) {
+    const vlmAnalysis = await prisma.vlmAnalysis.findFirst({
+      where: { uuid, createdById: userId, deletedAt: null },
+      include: imageAssetSelect,
+    });
+
+    if (!vlmAnalysis) {
+      throw new NotFoundException('Analiz bulunamadı');
+    }
+
+    return vlmAnalysis;
+  }
+
+  static async store(data: VlmAnalysisCreatePayload, userId: string) {
+    const { file } = data;
+    const prompt = data.prompt ?? DEFAULT_PROMPT;
+
+    // Dosya modülüne göndermeden önce doğrula (geçersiz dosya 422 dönsün)
+    const { allowedMimeTypes, maxSize } =
+      FILE_LIBRARY_ASSET_TYPE_RULES[FileLibraryAssetType.VLM_IMAGE].validationRules;
+
+    if (!allowedMimeTypes.includes(file.type)) {
+      throw new UnprocessableEntityException(`Desteklenmeyen dosya türü: ${file.type}`);
+    }
+
+    if (file.size > maxSize) {
+      throw new UnprocessableEntityException('Dosya boyutu 10MB sınırını aşıyor');
+    }
+
+    // Görseli boilerplate'in dosya modülüyle kaydet
+    const imageAsset = await FileLibraryAssetsService.store({
+      file,
+      type: FileLibraryAssetType.VLM_IMAGE,
+    });
+
+    // VLM agent ile analiz et
+    let result: string;
+    let model: string;
+
+    try {
+      const agent = mastra.getAgent('vlmAgent');
+      const response = await agent.generate([
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              image: new Uint8Array(await file.arrayBuffer()),
+              mimeType: file.type,
+            },
+            { type: 'text', text: prompt },
+          ],
+        },
+      ]);
+
+      result = response.text;
+      model = response.response?.modelId ?? 'unknown';
+    } catch (error) {
+      console.error('Error in VlmAnalysesService.store (agent):', error);
+      // Analiz başarısızsa yüklenen görseli geri al
+      await FileLibraryAssetsService.destroy(imageAsset.uuid);
+      throw new BadGatewayException('Görsel analiz edilemedi');
+    }
+
+    return prisma.vlmAnalysis.create({
+      data: {
+        prompt,
+        result,
+        model,
+        imageAssetId: imageAsset.id,
+        createdById: userId,
+      },
+      include: imageAssetSelect,
+    });
+  }
+}
