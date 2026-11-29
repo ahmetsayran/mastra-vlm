@@ -37,7 +37,7 @@ const app = new Elysia({
     idleTimeout: 120,
   },
 })
-  .use(cors())
+  .use(cors({ origin: process.env.APP_URL }))
   .onError(handleElysiaError)
   .use(
     staticPlugin({
