@@ -3,7 +3,6 @@ import { auth, authSwagger } from '#modules/auth/authentication/plugin';
 import cors from '@elysiajs/cors';
 import staticPlugin from '@elysiajs/static';
 import swagger from '@elysiajs/swagger';
-import { MastraServer } from '@mastra/elysia';
 import { createSeederServer } from '@onlyjs/db/seeder/server';
 import { Elysia } from 'elysia';
 import { loadEnv } from './config/env';
@@ -11,7 +10,6 @@ import { handleElysiaError } from './config/error-handler';
 import { prepareSwaggerConfig } from './config/swagger.config';
 import { setupGracefulShutdown } from './core/graceful-shutdown';
 import { ServerInstance } from './core/server-instance';
-import { mastra } from './mastra';
 import routes, { swaggerTags } from './modules';
 import { PERMISSIONS } from './modules/auth';
 
@@ -20,11 +18,6 @@ loadEnv();
 const seederServer = await createSeederServer({
   silent: true,
 });
-
-// Mastra rotaları (/api/*) — seederServer gibi ayrı bir Elysia instance'ında hazırlanır
-const mastraApp = new Elysia();
-const mastraServer = new MastraServer({ app: mastraApp, mastra });
-await mastraServer.init();
 
 const app = new Elysia({
   // Websocket configuration should be set in this Elysia instance, others will be ignored
@@ -50,9 +43,6 @@ const app = new Elysia({
     app.guard(authSwagger, (app) =>
       app.use(auth(PERMISSIONS.SYSTEM_ADMINISTRATION.SEED_DATA)).use(seederServer),
     ),
-  )
-  .group('', (app) =>
-    app.guard(authSwagger, (app) => app.use(auth(PERMISSIONS.VLM.USE)).use(mastraApp)),
   );
 
 app.listen({
