@@ -1,7 +1,9 @@
+import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { VlmAnalysisPlain } from '@onlyjs/db/prismabox/VlmAnalysis';
 import { t } from 'elysia';
 import { type ControllerHook, errorResponseDto, uuidValidation } from '../../utils';
 import { paginationQueryDto, paginationResponseDto } from '../../utils/pagination';
+import { FILE_LIBRARY_ASSET_TYPE_RULES } from '../file-library-assets/constants';
 
 export const vlmAnalysisResponseDto = t.Composite([
   VlmAnalysisPlain,
@@ -38,7 +40,11 @@ export const vlmAnalysisShowDto = {
 } satisfies ControllerHook;
 
 export const vlmAnalysisCreateInputDto = t.Object({
-  file: t.File(),
+  // Dosya içeriği (file-type) VLM_IMAGE kuralındaki formatlara göre doğrulanır
+  file: t.File({
+    type: FILE_LIBRARY_ASSET_TYPE_RULES[FileLibraryAssetType.VLM_IMAGE].validationRules
+      .allowedMimeTypes,
+  }),
   prompt: t.Optional(t.String({ minLength: 1, maxLength: 2000 })),
 });
 
