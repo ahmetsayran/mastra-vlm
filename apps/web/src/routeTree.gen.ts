@@ -21,6 +21,7 @@ import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
+import { Route as AuthenticatedVlmAnalysesIndexRouteImport } from './routes/_authenticated/vlm-analyses/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
 import { Route as AuthenticatedPostsIndexRouteImport } from './routes/_authenticated/posts/index'
@@ -31,6 +32,7 @@ import { Route as AuthenticatedCompanyRolesIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedCompanyMembersIndexRouteImport } from './routes/_authenticated/company-members/index'
 import { Route as AuthenticatedCompaniesIndexRouteImport } from './routes/_authenticated/companies/index'
 import { Route as AuthenticatedAuditLogsIndexRouteImport } from './routes/_authenticated/audit-logs/index'
+import { Route as AuthenticatedVlmAnalysesUuidRouteImport } from './routes/_authenticated/vlm-analyses/$uuid'
 import { Route as AuthenticatedProjectsCreateRouteImport } from './routes/_authenticated/projects/create'
 import { Route as AuthenticatedProjectsUuidRouteImport } from './routes/_authenticated/projects/$uuid'
 import { Route as AuthenticatedPostsCreateRouteImport } from './routes/_authenticated/posts/create'
@@ -114,6 +116,12 @@ const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => authRouteRoute,
 } as any)
+const AuthenticatedVlmAnalysesIndexRoute =
+  AuthenticatedVlmAnalysesIndexRouteImport.update({
+    id: '/vlm-analyses/',
+    path: '/vlm-analyses/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -170,6 +178,12 @@ const AuthenticatedAuditLogsIndexRoute =
   AuthenticatedAuditLogsIndexRouteImport.update({
     id: '/audit-logs/',
     path: '/audit-logs/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVlmAnalysesUuidRoute =
+  AuthenticatedVlmAnalysesUuidRouteImport.update({
+    id: '/vlm-analyses/$uuid',
+    path: '/vlm-analyses/$uuid',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedProjectsCreateRoute =
@@ -338,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/posts/create': typeof AuthenticatedPostsCreateRoute
   '/projects/$uuid': typeof AuthenticatedProjectsUuidRoute
   '/projects/create': typeof AuthenticatedProjectsCreateRoute
+  '/vlm-analyses/$uuid': typeof AuthenticatedVlmAnalysesUuidRoute
   '/audit-logs': typeof AuthenticatedAuditLogsIndexRoute
   '/companies': typeof AuthenticatedCompaniesIndexRoute
   '/company-members': typeof AuthenticatedCompanyMembersIndexRoute
@@ -348,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/posts': typeof AuthenticatedPostsIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/vlm-analyses': typeof AuthenticatedVlmAnalysesIndexRoute
   '/demo/settings/account': typeof AuthenticatedDemoSettingsAccountRoute
   '/demo/settings/appearance': typeof AuthenticatedDemoSettingsAppearanceRoute
   '/demo/settings/display': typeof AuthenticatedDemoSettingsDisplayRoute
@@ -383,6 +399,7 @@ export interface FileRoutesByTo {
   '/posts/create': typeof AuthenticatedPostsCreateRoute
   '/projects/$uuid': typeof AuthenticatedProjectsUuidRoute
   '/projects/create': typeof AuthenticatedProjectsCreateRoute
+  '/vlm-analyses/$uuid': typeof AuthenticatedVlmAnalysesUuidRoute
   '/audit-logs': typeof AuthenticatedAuditLogsIndexRoute
   '/companies': typeof AuthenticatedCompaniesIndexRoute
   '/company-members': typeof AuthenticatedCompanyMembersIndexRoute
@@ -393,6 +410,7 @@ export interface FileRoutesByTo {
   '/posts': typeof AuthenticatedPostsIndexRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/vlm-analyses': typeof AuthenticatedVlmAnalysesIndexRoute
   '/demo/settings/account': typeof AuthenticatedDemoSettingsAccountRoute
   '/demo/settings/appearance': typeof AuthenticatedDemoSettingsAppearanceRoute
   '/demo/settings/display': typeof AuthenticatedDemoSettingsDisplayRoute
@@ -432,6 +450,7 @@ export interface FileRoutesById {
   '/_authenticated/posts/create': typeof AuthenticatedPostsCreateRoute
   '/_authenticated/projects/$uuid': typeof AuthenticatedProjectsUuidRoute
   '/_authenticated/projects/create': typeof AuthenticatedProjectsCreateRoute
+  '/_authenticated/vlm-analyses/$uuid': typeof AuthenticatedVlmAnalysesUuidRoute
   '/_authenticated/audit-logs/': typeof AuthenticatedAuditLogsIndexRoute
   '/_authenticated/companies/': typeof AuthenticatedCompaniesIndexRoute
   '/_authenticated/company-members/': typeof AuthenticatedCompanyMembersIndexRoute
@@ -442,6 +461,7 @@ export interface FileRoutesById {
   '/_authenticated/posts/': typeof AuthenticatedPostsIndexRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
+  '/_authenticated/vlm-analyses/': typeof AuthenticatedVlmAnalysesIndexRoute
   '/_authenticated/demo/settings/account': typeof AuthenticatedDemoSettingsAccountRoute
   '/_authenticated/demo/settings/appearance': typeof AuthenticatedDemoSettingsAppearanceRoute
   '/_authenticated/demo/settings/display': typeof AuthenticatedDemoSettingsDisplayRoute
@@ -480,6 +500,7 @@ export interface FileRouteTypes {
     | '/posts/create'
     | '/projects/$uuid'
     | '/projects/create'
+    | '/vlm-analyses/$uuid'
     | '/audit-logs'
     | '/companies'
     | '/company-members'
@@ -490,6 +511,7 @@ export interface FileRouteTypes {
     | '/posts'
     | '/projects'
     | '/users'
+    | '/vlm-analyses'
     | '/demo/settings/account'
     | '/demo/settings/appearance'
     | '/demo/settings/display'
@@ -525,6 +547,7 @@ export interface FileRouteTypes {
     | '/posts/create'
     | '/projects/$uuid'
     | '/projects/create'
+    | '/vlm-analyses/$uuid'
     | '/audit-logs'
     | '/companies'
     | '/company-members'
@@ -535,6 +558,7 @@ export interface FileRouteTypes {
     | '/posts'
     | '/projects'
     | '/users'
+    | '/vlm-analyses'
     | '/demo/settings/account'
     | '/demo/settings/appearance'
     | '/demo/settings/display'
@@ -573,6 +597,7 @@ export interface FileRouteTypes {
     | '/_authenticated/posts/create'
     | '/_authenticated/projects/$uuid'
     | '/_authenticated/projects/create'
+    | '/_authenticated/vlm-analyses/$uuid'
     | '/_authenticated/audit-logs/'
     | '/_authenticated/companies/'
     | '/_authenticated/company-members/'
@@ -583,6 +608,7 @@ export interface FileRouteTypes {
     | '/_authenticated/posts/'
     | '/_authenticated/projects/'
     | '/_authenticated/users/'
+    | '/_authenticated/vlm-analyses/'
     | '/_authenticated/demo/settings/account'
     | '/_authenticated/demo/settings/appearance'
     | '/_authenticated/demo/settings/display'
@@ -694,6 +720,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authForgotPasswordRouteImport
       parentRoute: typeof authRouteRoute
     }
+    '/_authenticated/vlm-analyses/': {
+      id: '/_authenticated/vlm-analyses/'
+      path: '/vlm-analyses'
+      fullPath: '/vlm-analyses'
+      preLoaderRoute: typeof AuthenticatedVlmAnalysesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/users/': {
       id: '/_authenticated/users/'
       path: '/users'
@@ -762,6 +795,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/audit-logs'
       preLoaderRoute: typeof AuthenticatedAuditLogsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vlm-analyses/$uuid': {
+      id: '/_authenticated/vlm-analyses/$uuid'
+      path: '/vlm-analyses/$uuid'
+      fullPath: '/vlm-analyses/$uuid'
+      preLoaderRoute: typeof AuthenticatedVlmAnalysesUuidRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/projects/create': {
@@ -992,6 +1032,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPostsCreateRoute: typeof AuthenticatedPostsCreateRoute
   AuthenticatedProjectsUuidRoute: typeof AuthenticatedProjectsUuidRoute
   AuthenticatedProjectsCreateRoute: typeof AuthenticatedProjectsCreateRoute
+  AuthenticatedVlmAnalysesUuidRoute: typeof AuthenticatedVlmAnalysesUuidRoute
   AuthenticatedAuditLogsIndexRoute: typeof AuthenticatedAuditLogsIndexRoute
   AuthenticatedCompaniesIndexRoute: typeof AuthenticatedCompaniesIndexRoute
   AuthenticatedCompanyMembersIndexRoute: typeof AuthenticatedCompanyMembersIndexRoute
@@ -1002,6 +1043,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPostsIndexRoute: typeof AuthenticatedPostsIndexRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
+  AuthenticatedVlmAnalysesIndexRoute: typeof AuthenticatedVlmAnalysesIndexRoute
   AuthenticatedDemoAppsIndexRoute: typeof AuthenticatedDemoAppsIndexRoute
   AuthenticatedDemoChatsIndexRoute: typeof AuthenticatedDemoChatsIndexRoute
   AuthenticatedDemoHelpCenterIndexRoute: typeof AuthenticatedDemoHelpCenterIndexRoute
@@ -1026,6 +1068,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPostsCreateRoute: AuthenticatedPostsCreateRoute,
   AuthenticatedProjectsUuidRoute: AuthenticatedProjectsUuidRoute,
   AuthenticatedProjectsCreateRoute: AuthenticatedProjectsCreateRoute,
+  AuthenticatedVlmAnalysesUuidRoute: AuthenticatedVlmAnalysesUuidRoute,
   AuthenticatedAuditLogsIndexRoute: AuthenticatedAuditLogsIndexRoute,
   AuthenticatedCompaniesIndexRoute: AuthenticatedCompaniesIndexRoute,
   AuthenticatedCompanyMembersIndexRoute: AuthenticatedCompanyMembersIndexRoute,
@@ -1036,6 +1079,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPostsIndexRoute: AuthenticatedPostsIndexRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
+  AuthenticatedVlmAnalysesIndexRoute: AuthenticatedVlmAnalysesIndexRoute,
   AuthenticatedDemoAppsIndexRoute: AuthenticatedDemoAppsIndexRoute,
   AuthenticatedDemoChatsIndexRoute: AuthenticatedDemoChatsIndexRoute,
   AuthenticatedDemoHelpCenterIndexRoute: AuthenticatedDemoHelpCenterIndexRoute,

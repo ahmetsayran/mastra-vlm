@@ -1,0 +1,51 @@
+import { api } from '#/lib/api';
+import { queryOptions } from '@tanstack/react-query';
+import type { VlmAnalysis, VlmAnalysisFilters } from '../types';
+
+// ====================================================================
+// Query Keys
+// ====================================================================
+export const vlmAnalysisKeys = {
+  all: ['vlm-analyses'] as const,
+  lists: () => [...vlmAnalysisKeys.all, 'list'] as const,
+  list: (filters?: VlmAnalysisFilters) => [...vlmAnalysisKeys.lists(), filters] as const,
+  details: () => [...vlmAnalysisKeys.all, 'detail'] as const,
+  detail: (uuid: string) => [...vlmAnalysisKeys.details(), uuid] as const,
+};
+
+// ====================================================================
+// 📋 VLM ANALYSES LIST QUERY
+// ====================================================================
+export const vlmAnalysesListQueryOptions = (filters?: VlmAnalysisFilters) =>
+  queryOptions({
+    queryKey: vlmAnalysisKeys.list(filters),
+    queryFn: async () => {
+      const response = await api['vlm-analyses'].get({
+        query: filters || {},
+      });
+
+      if (response.error) {
+        throw new Error('Analizler alınamadı');
+      }
+
+      return response.data;
+    },
+  });
+
+// ====================================================================
+// 🔍 VLM ANALYSIS DETAIL QUERY
+// ====================================================================
+export const vlmAnalysisQueryOptions = (uuid: string) =>
+  queryOptions({
+    queryKey: vlmAnalysisKeys.detail(uuid),
+    queryFn: async () => {
+      const response = await api['vlm-analyses']({ uuid }).get();
+
+      if (response.error) {
+        throw new Error('Analiz alınamadı');
+      }
+
+      return response.data as VlmAnalysis;
+    },
+    enabled: !!uuid,
+  });

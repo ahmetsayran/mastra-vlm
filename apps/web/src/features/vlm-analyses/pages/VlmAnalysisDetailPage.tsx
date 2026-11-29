@@ -1,0 +1,59 @@
+import { PageContainer } from '#/components/layout/page-container';
+import { Button } from '#/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card';
+import { Skeleton } from '#/components/ui/skeleton';
+import { env } from '#/config/env';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
+import { useVlmAnalysis } from '../hooks';
+
+export default function VlmAnalysisDetailPage() {
+  const { uuid } = useParams({
+    from: '/_authenticated/vlm-analyses/$uuid',
+  });
+  const navigate = useNavigate();
+
+  const { vlmAnalysis, isLoading } = useVlmAnalysis(uuid);
+
+  return (
+    <PageContainer>
+      <div className="flex flex-col space-y-6">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate({ to: '/vlm-analyses' })}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Geri
+          </Button>
+          <h1 className="text-2xl font-bold">Analiz Detayı</h1>
+        </div>
+
+        {isLoading || !vlmAnalysis ? (
+          <Skeleton className="h-96 w-full" />
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <CardContent className="p-4">
+                <img
+                  src={`${env.apiUrl}/storage/${vlmAnalysis.image.path}`}
+                  alt="Görsel"
+                  className="max-h-[32rem] mx-auto rounded-md object-contain bg-muted"
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{vlmAnalysis.prompt}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
+                <p className="text-xs text-muted-foreground">
+                  Model: {vlmAnalysis.model} · {new Date(vlmAnalysis.createdAt).toLocaleString()}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+    </PageContainer>
+  );
+}
