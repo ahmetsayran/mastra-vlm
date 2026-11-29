@@ -1,1 +1,1 @@
-export * from './vlm-upload-form';
+export * from './vlm-analysis-upload-modal';
