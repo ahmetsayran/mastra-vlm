@@ -2,6 +2,14 @@
 
 Bu rehber, hiç kodlama veya proje kurulumu tecrübesi olmayan kişiler için en basit ve anlaşılır haliyle hazırlanmıştır. Lütfen adımları sırayla, atlamadan takip edin.
 
+## 📸 Bu Proje Ne Yapar?
+
+OnlyJS boilerplate'i üzerine kurulmuş bir **fotoğraf analizi** uygulamasıdır. Bir fotoğraf yüklersiniz, isterseniz bir soru yazarsınız; [Mastra](https://mastra.ai) ile kurulan VLM (görsel-dil modeli) agent'ı fotoğrafı inceleyip cevap verir.
+
+- **Model:** [OpenRouter](https://openrouter.ai) üzerinden ücretsiz bir görsel-dil modeli
+- **API:** `apps/api/src/modules/vlm-analyses` ve `apps/api/src/mastra`
+- **Web:** `apps/web/src/features/vlm-analyses` (sağ üst köşeden Türkçe / English seçilebilir)
+
 ---
 
 ## 🔧 1. Olmazsa Olmaz Programlar (Ön Gereksinimler)
@@ -45,14 +53,27 @@ cp config/apps/web/.env.example config/apps/web/.env
 ```
 *(Windows'ta "cp çalışmıyor" hatası alırsanız, klasörün içine girip `.env.example` adlı dosyanın bir kopyasını oluşturup adını `.env` yapabilirsiniz.)*
 
+Ardından `config/apps/api/.env` dosyasını açıp şu satırları doldurun:
+
+- **`OPENROUTER_API_KEY`**: Fotoğraf analizi için gereklidir. [openrouter.ai](https://openrouter.ai) adresinde ücretsiz hesap açıp [Keys](https://openrouter.ai/keys) sayfasından kendi anahtarınızı oluşturun ve `=` işaretinden sonra yapıştırın.
+- **`BETTER_AUTH_SECRET`**: Oturum güvenliği için rastgele bir değer. Terminalde şu komutu çalıştırıp çıkan yazıyı `=` işaretinden sonra yapıştırın:
+  ```bash
+  bun -e "console.log(crypto.randomUUID() + crypto.randomUUID())"
+  ```
+- **`REDIS_URL`**: Bilgisayarınızda Redis kurulu değilse bu satırı boş bırakın (`REDIS_URL=`). Proje Redis olmadan da çalışır.
+
+> ⚠️ `.env` dosyası kişiseldir ve git'e eklenmez. Anahtarınızı kimseyle paylaşmayın.
+
 ### Adım 4: Veritabanını Kurun
 Veritabanımızdaki tabloların otomatik oluşması için terminale şu sırayla yazın (Önce PostgreSQL'in bilgisayarınızda çalışıyor olduğundan emin olun!):
 ```bash
 cd packages/database
 bun run prisma migrate dev
 bun run prisma generate
+bun run seeder:run
 cd ../..
 ```
+*(`seeder:run` komutu, giriş yapabilmeniz için varsayılan bir yönetici hesabı ve başlangıç verilerini oluşturur.)*
 
 ---
 
@@ -67,6 +88,8 @@ bun run dev
 Ekranda birkaç yazı belirecek ve yeşil yazılar göreceksiniz.
 - **Siteye Girmek İçin:** Tarayıcınızda `http://localhost:5173` adresine gidin.
 - (Eğer her şey tamamsa karşınıza giriş ekranı çıkacaktır.)
+- **Giriş Yapmak İçin:** Seed adımının oluşturduğu varsayılan yönetici hesabını kullanın. E-posta ve şifresi `apps/api/src/seeders/system-initialization.seeder.ts` dosyasında yazar.
+- **Fotoğraf Analizi:** Giriş yaptıktan sonra soldaki menüden **Fotoğraf Analizi**'ne tıklayın, **Yeni Analiz** ile bir fotoğraf (JPEG, PNG, WEBP, GIF; en fazla 10MB) yükleyin.
 
 ---
 
