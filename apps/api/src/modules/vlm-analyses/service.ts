@@ -19,7 +19,7 @@ const imageAssetSelect = {
 } as const;
 
 export abstract class VlmAnalysesService {
-  private static async handlePrismaError(
+  private static handlePrismaError(
     error: unknown,
     context: 'find' | 'create' | 'update' | 'delete',
   ) {
