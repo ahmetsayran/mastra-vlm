@@ -11,6 +11,7 @@ import { Label } from '#/components/ui/label';
 import { Textarea } from '#/components/ui/textarea';
 import { FileImage, ScanSearch, Upload, X } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface VlmAnalysisUploadModalProps {
   open: boolean;
@@ -36,6 +37,7 @@ export function VlmAnalysisUploadModal({
   onUpload,
   isUploading = false,
 }: VlmAnalysisUploadModalProps) {
+  const { t } = useTranslation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [prompt, setPrompt] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -123,11 +125,8 @@ export function VlmAnalysisUploadModal({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Yeni Analiz</DialogTitle>
-          <DialogDescription>
-            VLM agent ile analiz edilecek fotoğrafı yükleyin. Desteklenen formatlar: JPEG, PNG,
-            WEBP, GIF (en fazla 10MB).
-          </DialogDescription>
+          <DialogTitle>{t('vlmAnalyses.newAnalysis')}</DialogTitle>
+          <DialogDescription>{t('vlmAnalyses.upload.description')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
@@ -158,11 +157,13 @@ export function VlmAnalysisUploadModal({
               />
               <Upload className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
               {isDragActive ? (
-                <p className="text-primary font-medium">Fotoğrafı buraya bırakın...</p>
+                <p className="text-primary font-medium">{t('vlmAnalyses.upload.dropHere')}</p>
               ) : (
                 <>
-                  <p className="text-sm font-medium">Fotoğrafı sürükleyip bırakın</p>
-                  <p className="text-xs text-muted-foreground mt-1">veya seçmek için tıklayın</p>
+                  <p className="text-sm font-medium">{t('vlmAnalyses.upload.dragDrop')}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {t('vlmAnalyses.upload.clickToSelect')}
+                  </p>
                 </>
               )}
             </div>
@@ -174,7 +175,7 @@ export function VlmAnalysisUploadModal({
                   {previewUrl ? (
                     <img
                       src={previewUrl}
-                      alt="Önizleme"
+                      alt={t('vlmAnalyses.upload.preview')}
                       className="w-20 h-20 object-cover rounded-lg"
                     />
                   ) : (
@@ -193,7 +194,7 @@ export function VlmAnalysisUploadModal({
                     {formatFileSize(selectedFile.size)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {selectedFile.type || 'Bilinmeyen tür'}
+                    {selectedFile.type || t('vlmAnalyses.upload.unknownType')}
                   </p>
                 </div>
 
@@ -213,10 +214,10 @@ export function VlmAnalysisUploadModal({
 
           {/* Prompt */}
           <div className="space-y-2">
-            <Label htmlFor="vlm-prompt">Soru (isteğe bağlı)</Label>
+            <Label htmlFor="vlm-prompt">{t('vlmAnalyses.upload.promptLabel')}</Label>
             <Textarea
               id="vlm-prompt"
-              placeholder="Boş bırakılırsa fotoğraf detaylı şekilde analiz edilir"
+              placeholder={t('vlmAnalyses.upload.promptPlaceholder')}
               value={prompt}
               maxLength={2000}
               onChange={(e) => setPrompt(e.target.value)}
@@ -227,18 +228,18 @@ export function VlmAnalysisUploadModal({
 
         <DialogFooter>
           <Button variant="outline" onClick={handleClose} disabled={isUploading}>
-            İptal
+            {t('vlmAnalyses.upload.cancel')}
           </Button>
           <Button onClick={handleSubmit} disabled={!selectedFile || isUploading}>
             {isUploading ? (
               <>
                 <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-background border-t-transparent" />
-                Analiz ediliyor...
+                {t('vlmAnalyses.upload.analyzing')}
               </>
             ) : (
               <>
                 <ScanSearch className="w-4 h-4 mr-2" />
-                Analiz Et
+                {t('vlmAnalyses.upload.analyze')}
               </>
             )}
           </Button>

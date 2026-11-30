@@ -6,12 +6,14 @@ import { useNavigate } from '@tanstack/react-router';
 import { type PaginationState } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createVlmAnalysisColumns } from '../columns';
 import { VlmAnalysisUploadModal } from '../components';
 import { useVlmAnalyses } from '../hooks';
 import type { VlmAnalysis } from '../types';
 
 export default function VlmAnalysesIndexPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // Pagination state
@@ -49,7 +51,7 @@ export default function VlmAnalysesIndexPage() {
       createVlmAnalysisColumns({
         onView: handleView,
       }),
-    [handleView],
+    [handleView, t],
   );
 
   return (
@@ -58,16 +60,13 @@ export default function VlmAnalysesIndexPage() {
         {/* Header */}
         <div className="flex flex-col space-y-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Fotoğraf Analizi</h1>
+            <h1 className="text-2xl font-bold">{t('vlmAnalyses.title')}</h1>
             <Button onClick={() => setUploadModalOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />
-              Yeni Analiz
+              {t('vlmAnalyses.newAnalysis')}
             </Button>
           </div>
-          <p className="text-muted-foreground">
-            Bir fotoğraf yükleyin, VLM agent'ı fotoğrafı analiz etsin. Geçmiş analizleriniz aşağıda
-            listelenir.
-          </p>
+          <p className="text-muted-foreground">{t('vlmAnalyses.description')}</p>
         </div>
 
         {/* Table */}
@@ -81,7 +80,7 @@ export default function VlmAnalysesIndexPage() {
               pageCount={meta?.pageCount ?? -1}
               pagination={pagination}
               onPaginationChange={setPagination}
-              emptyMessage="Henüz analiz yok."
+              emptyMessage={t('vlmAnalyses.empty')}
             />
           </CardContent>
         </Card>
@@ -89,9 +88,11 @@ export default function VlmAnalysesIndexPage() {
         {/* Pagination Info */}
         {meta && (
           <div className="text-sm text-muted-foreground">
-            {meta.total} analizden {pagination.pageIndex * pagination.pageSize + 1} -{' '}
-            {Math.min((pagination.pageIndex + 1) * pagination.pageSize, meta.total)} arası
-            gösteriliyor
+            {t('vlmAnalyses.pagination', {
+              total: meta.total,
+              start: pagination.pageIndex * pagination.pageSize + 1,
+              end: Math.min((pagination.pageIndex + 1) * pagination.pageSize, meta.total),
+            })}
           </div>
         )}
 

@@ -1,3 +1,4 @@
+import { LanguageSwitch } from '#/components/language-switch';
 import { Header } from '#/components/layout/header';
 import { Main } from '#/components/layout/main';
 import { ProfileDropdown } from '#/components/profile-dropdown';
@@ -13,6 +14,7 @@ export default function Dashboard() {
       <Header fixed>
         <Search />
         <div className="ml-auto flex items-center space-x-4">
+          <LanguageSwitch />
           <ThemeSwitch />
           <ProfileDropdown />
         </div>

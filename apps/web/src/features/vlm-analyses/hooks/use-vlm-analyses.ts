@@ -1,4 +1,5 @@
 import { api } from '#/lib/api';
+import i18n from '#/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { vlmAnalysesListQueryOptions, vlmAnalysisKeys } from '../queries/vlm-analysis-queries';
@@ -39,7 +40,7 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
         const errorMessage =
           typeof errorValue === 'object' && errorValue !== null && 'message' in errorValue
             ? String(errorValue.message)
-            : 'Görsel analiz edilemedi';
+            : i18n.t('vlmAnalyses.createError');
         throw new Error(errorMessage);
       }
 
@@ -47,11 +48,11 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: vlmAnalysisKeys.lists() });
-      toast.success('Analiz tamamlandı');
+      toast.success(i18n.t('vlmAnalyses.createSuccess'));
     },
     onError: (error) => {
       console.error('Failed to create VLM analysis:', error);
-      toast.error(error instanceof Error ? error.message : 'Görsel analiz edilemedi');
+      toast.error(error instanceof Error ? error.message : i18n.t('vlmAnalyses.createError'));
     },
   });
 

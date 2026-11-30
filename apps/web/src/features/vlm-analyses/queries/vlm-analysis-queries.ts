@@ -1,4 +1,5 @@
 import { api } from '#/lib/api';
+import i18n from '#/lib/i18n';
 import { queryOptions } from '@tanstack/react-query';
 import type { VlmAnalysis, VlmAnalysisFilters } from '../types';
 
@@ -25,7 +26,7 @@ export const vlmAnalysesListQueryOptions = (filters?: VlmAnalysisFilters) =>
       });
 
       if (response.error) {
-        throw new Error('Analizler alınamadı');
+        throw new Error(i18n.t('vlmAnalyses.listError'));
       }
 
       return response.data;
@@ -42,7 +43,7 @@ export const vlmAnalysisQueryOptions = (uuid: string) =>
       const response = await api['vlm-analyses']({ uuid }).get();
 
       if (response.error) {
-        throw new Error('Analiz alınamadı');
+        throw new Error(i18n.t('vlmAnalyses.detailError'));
       }
 
       return response.data as VlmAnalysis;

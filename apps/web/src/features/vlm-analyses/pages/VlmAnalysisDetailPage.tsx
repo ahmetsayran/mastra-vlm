@@ -5,6 +5,7 @@ import { Skeleton } from '#/components/ui/skeleton';
 import { env } from '#/config/env';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useVlmAnalysis } from '../hooks';
 
 export default function VlmAnalysisDetailPage() {
@@ -12,6 +13,7 @@ export default function VlmAnalysisDetailPage() {
     from: '/_authenticated/vlm-analyses/$uuid',
   });
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
 
   const { vlmAnalysis, isLoading } = useVlmAnalysis(uuid);
 
@@ -21,9 +23,9 @@ export default function VlmAnalysisDetailPage() {
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => navigate({ to: '/vlm-analyses' })}>
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Geri
+            {t('vlmAnalyses.detail.back')}
           </Button>
-          <h1 className="text-2xl font-bold">Analiz Detayı</h1>
+          <h1 className="text-2xl font-bold">{t('vlmAnalyses.detail.title')}</h1>
         </div>
 
         {isLoading || !vlmAnalysis ? (
@@ -34,7 +36,7 @@ export default function VlmAnalysisDetailPage() {
               <CardContent className="p-4">
                 <img
                   src={`${env.apiUrl}/storage/${vlmAnalysis.image.path}`}
-                  alt="Görsel"
+                  alt={t('vlmAnalyses.columns.image')}
                   className="max-h-[32rem] mx-auto rounded-md object-contain bg-muted"
                 />
               </CardContent>
@@ -47,7 +49,8 @@ export default function VlmAnalysisDetailPage() {
               <CardContent className="space-y-3">
                 <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
                 <p className="text-xs text-muted-foreground">
-                  Model: {vlmAnalysis.model} · {new Date(vlmAnalysis.createdAt).toLocaleString()}
+                  Model: {vlmAnalysis.model} ·{' '}
+                  {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
                 </p>
               </CardContent>
             </Card>

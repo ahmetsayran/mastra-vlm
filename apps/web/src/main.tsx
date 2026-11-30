@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { handleServerError } from '#/utils/handle-server-error';
 import { FontProvider } from './context/font-context';
 import { ThemeProvider } from './context/theme-context';
+import './lib/i18n';
 import './styles/index.css';
 import { routeTree } from './routeTree.gen';
 import type { RouterContext } from './types/router-context';
