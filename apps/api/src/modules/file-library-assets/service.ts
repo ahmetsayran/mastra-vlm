@@ -150,7 +150,7 @@ export abstract class FileLibraryAssetsService {
     return 'buffer' in input;
   }
 
-  private static async handlePrismaError(
+  private static handlePrismaError(
     error: unknown,
     context: 'find' | 'create' | 'update' | 'delete',
   ) {

@@ -12,7 +12,7 @@ import { PERMISSIONS } from '../auth/authorization/permissions/constants';
 import type { ProjectCreatePayload, ProjectIndexQuery, ProjectUpdatePayload } from './types';
 
 export abstract class ProjectsService {
-  private static async handlePrismaError(
+  private static handlePrismaError(
     error: unknown,
     context: 'find' | 'create' | 'update' | 'delete',
   ) {
