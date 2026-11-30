@@ -1,3 +1,4 @@
+import { RequestContext } from '@mastra/core/request-context';
 import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library';
@@ -7,7 +8,10 @@ import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
 import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery } from './types';
 
-const DEFAULT_PROMPT = 'Bu fotoğrafı detaylı şekilde analiz et.';
+const DEFAULT_PROMPTS = {
+  tr: 'Bu fotoğrafı detaylı şekilde analiz et.',
+  en: 'Analyze this photo in detail.',
+} as const;
 
 const imageAssetSelect = {
   imageAsset: {
@@ -75,7 +79,8 @@ export abstract class VlmAnalysesService {
   static async store(data: VlmAnalysisCreatePayload, userId: string) {
     try {
       const { file } = data;
-      const prompt = data.prompt ?? DEFAULT_PROMPT;
+      const language = data.language ?? 'tr';
+      const prompt = data.prompt ?? DEFAULT_PROMPTS[language];
 
       // Dosya modülüne göndermeden önce doğrula (geçersiz dosya 422 dönsün)
       const { allowedMimeTypes, maxSize } =
@@ -101,19 +106,27 @@ export abstract class VlmAnalysesService {
 
       try {
         const agent = mastra.getAgent('vlmAgent');
-        const response = await agent.generate([
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'image',
-                image: new Uint8Array(await file.arrayBuffer()),
-                mimeType: file.type,
-              },
-              { type: 'text', text: prompt },
-            ],
-          },
-        ]);
+
+        // Yanıt dili agent'a requestContext ile iletilir
+        const requestContext = new RequestContext();
+        requestContext.set('language', language);
+
+        const response = await agent.generate(
+          [
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'image',
+                  image: new Uint8Array(await file.arrayBuffer()),
+                  mimeType: file.type,
+                },
+                { type: 'text', text: prompt },
+              ],
+            },
+          ],
+          { requestContext },
+        );
 
         result = response.text;
         model = response.response?.modelId ?? 'unknown';

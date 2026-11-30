@@ -7,7 +7,9 @@ export const languages = ['tr', 'en'] as const;
 
 export type Language = (typeof languages)[number];
 
-const savedLanguage = localStorage.getItem('language');
+// Kayıtlı seçim yoksa tarayıcı dili kullanılır
+const savedLanguage =
+  localStorage.getItem('language') ?? (navigator.language.startsWith('tr') ? 'tr' : 'en');
 
 i18n.use(initReactI18next).init({
   resources: {

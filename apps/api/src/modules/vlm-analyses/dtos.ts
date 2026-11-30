@@ -46,6 +46,8 @@ export const vlmAnalysisCreateInputDto = t.Object({
       .allowedMimeTypes,
   }),
   prompt: t.Optional(t.String({ minLength: 1, maxLength: 2000 })),
+  // Yanıt dili (web'deki dil seçimi)
+  language: t.Optional(t.Union([t.Literal('tr'), t.Literal('en')])),
 });
 
 export const vlmAnalysisCreateDto = {

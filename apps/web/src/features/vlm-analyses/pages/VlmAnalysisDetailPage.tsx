@@ -1,4 +1,8 @@
+import { LanguageSwitch } from '#/components/language-switch';
+import { Header } from '#/components/layout/header';
 import { PageContainer } from '#/components/layout/page-container';
+import { ProfileDropdown } from '#/components/profile-dropdown';
+import { ThemeSwitch } from '#/components/theme-switch';
 import { Button } from '#/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card';
 import { Skeleton } from '#/components/ui/skeleton';
@@ -18,45 +22,55 @@ export default function VlmAnalysisDetailPage() {
   const { vlmAnalysis, isLoading } = useVlmAnalysis(uuid);
 
   return (
-    <PageContainer>
-      <div className="flex flex-col space-y-6">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => navigate({ to: '/vlm-analyses' })}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('vlmAnalyses.detail.back')}
-          </Button>
-          <h1 className="text-2xl font-bold">{t('vlmAnalyses.detail.title')}</h1>
+    <>
+      <Header>
+        <div className="ml-auto flex items-center space-x-4">
+          <LanguageSwitch />
+          <ThemeSwitch />
+          <ProfileDropdown />
         </div>
+      </Header>
 
-        {isLoading || !vlmAnalysis ? (
-          <Skeleton className="h-96 w-full" />
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
-              <CardContent className="p-4">
-                <img
-                  src={`${env.apiUrl}/storage/${vlmAnalysis.image.path}`}
-                  alt={t('vlmAnalyses.columns.image')}
-                  className="max-h-[32rem] mx-auto rounded-md object-contain bg-muted"
-                />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>{vlmAnalysis.prompt}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
-                <p className="text-xs text-muted-foreground">
-                  Model: {vlmAnalysis.model} ·{' '}
-                  {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
-                </p>
-              </CardContent>
-            </Card>
+      <PageContainer>
+        <div className="flex flex-col space-y-6">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" onClick={() => navigate({ to: '/vlm-analyses' })}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              {t('vlmAnalyses.detail.back')}
+            </Button>
+            <h1 className="text-2xl font-bold">{t('vlmAnalyses.detail.title')}</h1>
           </div>
-        )}
-      </div>
-    </PageContainer>
+
+          {isLoading || !vlmAnalysis ? (
+            <Skeleton className="h-96 w-full" />
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card>
+                <CardContent className="p-4">
+                  <img
+                    src={`${env.apiUrl}/storage/${vlmAnalysis.image.path}`}
+                    alt={t('vlmAnalyses.columns.image')}
+                    className="max-h-[32rem] mx-auto rounded-md object-contain bg-muted"
+                  />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{vlmAnalysis.prompt}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Model: {vlmAnalysis.model} ·{' '}
+                    {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </div>
+      </PageContainer>
+    </>
   );
 }

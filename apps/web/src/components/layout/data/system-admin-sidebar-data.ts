@@ -21,114 +21,115 @@ import {
 } from '@tabler/icons-react';
 import type { SidebarData } from '../types';
 
+// Başlıklar çeviri anahtarıdır (locales/*.ts → sidebar)
 export const systemAdminSidebarData: SidebarData = {
   navGroups: [
     {
-      title: 'System Administration',
+      title: 'sidebar.systemAdministration',
       items: [
         {
-          title: 'Dashboard',
+          title: 'sidebar.dashboard',
           url: '/',
           icon: IconLayoutDashboard,
         },
         {
-          title: 'Companies',
+          title: 'sidebar.companies',
           url: '/companies',
           icon: IconBuilding,
         },
         {
-          title: 'Users',
+          title: 'sidebar.users',
           url: '/users',
           icon: IconUsers,
         },
         {
-          title: 'Posts',
+          title: 'sidebar.posts',
           url: '/posts',
           icon: IconArticle,
         },
         {
-          title: 'Global Roles',
+          title: 'sidebar.globalRoles',
           url: '/global-roles',
           icon: IconShield,
         },
         {
-          title: 'Audit Logs',
+          title: 'sidebar.auditLogs',
           url: '/audit-logs',
           icon: IconHistory,
         },
         {
-          title: 'Locations',
+          title: 'sidebar.locations',
           url: '/locations',
           icon: IconMapPin,
         },
         {
-          title: 'File Library',
+          title: 'sidebar.fileLibrary',
           url: '/file-library',
           icon: IconFiles,
         },
         {
-          title: 'Fotoğraf Analizi',
+          title: 'sidebar.vlmAnalyses',
           url: '/vlm-analyses',
           icon: IconPhotoScan,
         },
       ],
     },
     {
-      title: 'DEMO',
+      title: 'sidebar.demo',
       items: [
         {
-          title: 'Tasks',
+          title: 'sidebar.tasks',
           url: '/demo/tasks',
           icon: IconChecklist,
         },
         {
-          title: 'Apps',
+          title: 'sidebar.apps',
           url: '/demo/apps',
           icon: IconPackages,
         },
         {
-          title: 'Chats',
+          title: 'sidebar.chats',
           url: '/demo/chats',
           icon: IconMessages,
         },
         {
-          title: 'Users',
+          title: 'sidebar.users',
           url: '/demo/users',
           icon: IconUsers,
         },
         {
-          title: 'Settings',
+          title: 'sidebar.settings',
           icon: IconSettings,
           items: [
             {
-              title: 'Profile',
+              title: 'sidebar.profile',
               url: '/demo/settings',
               icon: IconUserCog,
             },
             {
-              title: 'Account',
+              title: 'sidebar.account',
               url: '/demo/settings/account',
               icon: IconTool,
             },
             {
-              title: 'Appearance',
+              title: 'sidebar.appearance',
               url: '/demo/settings/appearance',
               icon: IconPalette,
             },
             {
-              title: 'Notifications',
+              title: 'sidebar.notifications',
               url: '/demo/settings/notifications',
               icon: IconNotification,
             },
             {
-              title: 'Display',
+              title: 'sidebar.display',
               url: '/demo/settings/display',
               icon: IconBrowserCheck,
             },
           ],
         },
         {
-          title: 'Help Center',
+          title: 'sidebar.helpCenter',
           url: '/demo/help-center',
           icon: IconHelp,
         },

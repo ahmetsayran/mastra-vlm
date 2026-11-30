@@ -2,6 +2,29 @@ export const tr = {
   language: {
     toggle: 'Dili değiştir',
   },
+  sidebar: {
+    systemAdministration: 'Sistem Yönetimi',
+    dashboard: 'Panel',
+    companies: 'Şirketler',
+    users: 'Kullanıcılar',
+    posts: 'Gönderiler',
+    globalRoles: 'Genel Roller',
+    auditLogs: 'Denetim Kayıtları',
+    locations: 'Konumlar',
+    fileLibrary: 'Dosya Kütüphanesi',
+    vlmAnalyses: 'Fotoğraf Analizi',
+    demo: 'DEMO',
+    tasks: 'Görevler',
+    apps: 'Uygulamalar',
+    chats: 'Sohbetler',
+    settings: 'Ayarlar',
+    profile: 'Profil',
+    account: 'Hesap',
+    appearance: 'Görünüm',
+    notifications: 'Bildirimler',
+    display: 'Ekran',
+    helpCenter: 'Yardım Merkezi',
+  },
   vlmAnalyses: {
     title: 'Fotoğraf Analizi',
     description:
@@ -15,6 +38,7 @@ export const tr = {
     detailError: 'Analiz alınamadı',
     createSuccess: 'Analiz tamamlandı',
     createError: 'Görsel analiz edilemedi',
+    invalidFile: 'Geçersiz dosya. Desteklenen formatlar: JPEG, PNG, WEBP, GIF (en fazla 10MB).',
     columns: {
       image: 'Görsel',
       prompt: 'Soru',

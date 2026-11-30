@@ -1,5 +1,5 @@
 import { api } from '#/lib/api';
-import i18n from '#/lib/i18n';
+import i18n, { type Language } from '#/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { vlmAnalysesListQueryOptions, vlmAnalysisKeys } from '../queries/vlm-analysis-queries';
@@ -30,18 +30,23 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
   // ====================================================================
   const createMutation = useMutation({
     mutationFn: async (payload: VlmAnalysisCreatePayload) => {
+      // Yanıt dili seçili arayüz diline göre gönderilir
+      const language = i18n.language as Language;
+
       // Boş prompt gönderilmez (multipart'ta "undefined" metni olarak gitmesin)
       const response = await api['vlm-analyses'].post(
-        payload.prompt ? { file: payload.file, prompt: payload.prompt } : { file: payload.file },
+        payload.prompt
+          ? { file: payload.file, prompt: payload.prompt, language }
+          : { file: payload.file, language },
       );
 
       if (response.error) {
-        const errorValue = response.error.value;
-        const errorMessage =
-          typeof errorValue === 'object' && errorValue !== null && 'message' in errorValue
-            ? String(errorValue.message)
-            : i18n.t('vlmAnalyses.createError');
-        throw new Error(errorMessage);
+        // API mesajları Türkçe; seçili dile göre durum koduna karşılık gelen mesaj gösterilir
+        throw new Error(
+          i18n.t(
+            response.error.status === 422 ? 'vlmAnalyses.invalidFile' : 'vlmAnalyses.createError',
+          ),
+        );
       }
 
       return response.data as VlmAnalysis;

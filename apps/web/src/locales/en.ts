@@ -4,6 +4,29 @@ export const en: typeof tr = {
   language: {
     toggle: 'Change language',
   },
+  sidebar: {
+    systemAdministration: 'System Administration',
+    dashboard: 'Dashboard',
+    companies: 'Companies',
+    users: 'Users',
+    posts: 'Posts',
+    globalRoles: 'Global Roles',
+    auditLogs: 'Audit Logs',
+    locations: 'Locations',
+    fileLibrary: 'File Library',
+    vlmAnalyses: 'Photo Analysis',
+    demo: 'DEMO',
+    tasks: 'Tasks',
+    apps: 'Apps',
+    chats: 'Chats',
+    settings: 'Settings',
+    profile: 'Profile',
+    account: 'Account',
+    appearance: 'Appearance',
+    notifications: 'Notifications',
+    display: 'Display',
+    helpCenter: 'Help Center',
+  },
   vlmAnalyses: {
     title: 'Photo Analysis',
     description:
@@ -17,6 +40,7 @@ export const en: typeof tr = {
     detailError: 'Failed to fetch analysis',
     createSuccess: 'Analysis completed',
     createError: 'Image could not be analyzed',
+    invalidFile: 'Invalid file. Supported formats: JPEG, PNG, WEBP, GIF (max 10MB).',
     columns: {
       image: 'Image',
       prompt: 'Question',

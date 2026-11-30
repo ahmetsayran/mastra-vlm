@@ -1,5 +1,9 @@
 import { DataTable } from '#/components/data-table';
+import { LanguageSwitch } from '#/components/language-switch';
+import { Header } from '#/components/layout/header';
 import { PageContainer } from '#/components/layout/page-container';
+import { ProfileDropdown } from '#/components/profile-dropdown';
+import { ThemeSwitch } from '#/components/theme-switch';
 import { Button } from '#/components/ui/button';
 import { Card, CardContent } from '#/components/ui/card';
 import { useNavigate } from '@tanstack/react-router';
@@ -55,55 +59,65 @@ export default function VlmAnalysesIndexPage() {
   );
 
   return (
-    <PageContainer>
-      <div className="flex flex-col space-y-6">
-        {/* Header */}
-        <div className="flex flex-col space-y-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">{t('vlmAnalyses.title')}</h1>
-            <Button onClick={() => setUploadModalOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              {t('vlmAnalyses.newAnalysis')}
-            </Button>
-          </div>
-          <p className="text-muted-foreground">{t('vlmAnalyses.description')}</p>
+    <>
+      <Header>
+        <div className="ml-auto flex items-center space-x-4">
+          <LanguageSwitch />
+          <ThemeSwitch />
+          <ProfileDropdown />
         </div>
+      </Header>
 
-        {/* Table */}
-        <Card>
-          <CardContent className="p-0">
-            <DataTable
-              columns={columns}
-              data={vlmAnalyses || []}
-              isLoading={isLoading}
-              manualPagination
-              pageCount={meta?.pageCount ?? -1}
-              pagination={pagination}
-              onPaginationChange={setPagination}
-              emptyMessage={t('vlmAnalyses.empty')}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Pagination Info */}
-        {meta && (
-          <div className="text-sm text-muted-foreground">
-            {t('vlmAnalyses.pagination', {
-              total: meta.total,
-              start: pagination.pageIndex * pagination.pageSize + 1,
-              end: Math.min((pagination.pageIndex + 1) * pagination.pageSize, meta.total),
-            })}
+      <PageContainer>
+        <div className="flex flex-col space-y-6">
+          {/* Header */}
+          <div className="flex flex-col space-y-4">
+            <div className="flex items-center justify-between">
+              <h1 className="text-2xl font-bold">{t('vlmAnalyses.title')}</h1>
+              <Button onClick={() => setUploadModalOpen(true)}>
+                <Plus className="w-4 h-4 mr-2" />
+                {t('vlmAnalyses.newAnalysis')}
+              </Button>
+            </div>
+            <p className="text-muted-foreground">{t('vlmAnalyses.description')}</p>
           </div>
-        )}
 
-        {/* Modals */}
-        <VlmAnalysisUploadModal
-          open={uploadModalOpen}
-          onOpenChange={setUploadModalOpen}
-          onUpload={handleUpload}
-          isUploading={isCreating}
-        />
-      </div>
-    </PageContainer>
+          {/* Table */}
+          <Card>
+            <CardContent className="p-0">
+              <DataTable
+                columns={columns}
+                data={vlmAnalyses || []}
+                isLoading={isLoading}
+                manualPagination
+                pageCount={meta?.pageCount ?? -1}
+                pagination={pagination}
+                onPaginationChange={setPagination}
+                emptyMessage={t('vlmAnalyses.empty')}
+              />
+            </CardContent>
+          </Card>
+
+          {/* Pagination Info */}
+          {meta && (
+            <div className="text-sm text-muted-foreground">
+              {t('vlmAnalyses.pagination', {
+                total: meta.total,
+                start: pagination.pageIndex * pagination.pageSize + 1,
+                end: Math.min((pagination.pageIndex + 1) * pagination.pageSize, meta.total),
+              })}
+            </div>
+          )}
+
+          {/* Modals */}
+          <VlmAnalysisUploadModal
+            open={uploadModalOpen}
+            onOpenChange={setUploadModalOpen}
+            onUpload={handleUpload}
+            isUploading={isCreating}
+          />
+        </div>
+      </PageContainer>
+    </>
   );
 }
