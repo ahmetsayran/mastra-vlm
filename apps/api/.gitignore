@@ -4,3 +4,6 @@
 # Public Storage directory
 public/storage/*
 !public/storage/.gitkeep
+
+# Mastra build output (mastra dev)
+.mastra

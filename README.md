@@ -90,6 +90,7 @@ Ekranda birkaç yazı belirecek ve yeşil yazılar göreceksiniz.
 - (Eğer her şey tamamsa karşınıza giriş ekranı çıkacaktır.)
 - **Giriş Yapmak İçin:** Seed adımının oluşturduğu varsayılan yönetici hesabını kullanın. E-posta ve şifresi `apps/api/src/seeders/system-initialization.seeder.ts` dosyasında yazar.
 - **Fotoğraf Analizi:** Giriş yaptıktan sonra soldaki menüden **Fotoğraf Analizi**'ne tıklayın, **Yeni Analiz** ile bir fotoğraf (JPEG, PNG, WEBP, GIF; en fazla 10MB) yükleyin.
+- **Mastra Studio (isteğe bağlı):** Ajanı tek başına denemek için `cd apps/api && bun run mastra:dev` çalıştırın ve `http://localhost:4111` adresine gidin.
 
 ---
 

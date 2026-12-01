@@ -12,6 +12,8 @@ generator client {
   moduleFormat           = "esm"
   generatedFileExtension = "ts"
   importFileExtension    = "ts"
+  // Mac (Intel ve Apple Silicon) için sorgu motorları da üretilir
+  binaryTargets          = ["native", "darwin", "darwin-arm64"]
 }
 
 generator prismabox {
