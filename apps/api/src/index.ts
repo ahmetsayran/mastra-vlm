@@ -11,6 +11,7 @@ import { prepareSwaggerConfig } from './config/swagger.config';
 import { setupGracefulShutdown } from './core/graceful-shutdown';
 import { ServerInstance } from './core/server-instance';
 import routes, { swaggerTags } from './modules';
+import { VLM_ANALYSIS_UUID_HEADER } from './modules/vlm-analyses';
 import { PERMISSIONS } from './modules/auth';
 
 loadEnv();
@@ -30,7 +31,7 @@ const app = new Elysia({
     idleTimeout: 120,
   },
 })
-  .use(cors({ origin: process.env.APP_URL }))
+  .use(cors({ origin: process.env.APP_URL, exposeHeaders: [VLM_ANALYSIS_UUID_HEADER] }))
   .onError(handleElysiaError)
   .use(
     staticPlugin({

@@ -28,6 +28,7 @@ export default function VlmAnalysesIndexPage() {
 
   // Modal states
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [streamText, setStreamText] = useState('');
 
   // Fetch VLM analyses
   const { vlmAnalyses, meta, isLoading, createVlmAnalysisAsync, isCreating } = useVlmAnalyses({
@@ -45,8 +46,9 @@ export default function VlmAnalysesIndexPage() {
 
   // CRUD operations
   const handleUpload = async (file: File, prompt: string | undefined) => {
-    const analysis = await createVlmAnalysisAsync({ file, prompt });
-    handleView(analysis);
+    setStreamText('');
+    const uuid = await createVlmAnalysisAsync({ file, prompt, onText: setStreamText });
+    navigate({ to: '/vlm-analyses/$uuid', params: { uuid } });
   };
 
   // Create columns with actions
@@ -115,6 +117,7 @@ export default function VlmAnalysesIndexPage() {
             onOpenChange={setUploadModalOpen}
             onUpload={handleUpload}
             isUploading={isCreating}
+            streamText={streamText}
           />
         </div>
       </PageContainer>

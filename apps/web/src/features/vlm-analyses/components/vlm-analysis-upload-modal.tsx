@@ -18,6 +18,7 @@ interface VlmAnalysisUploadModalProps {
   onOpenChange: (open: boolean) => void;
   onUpload: (file: File, prompt: string | undefined) => Promise<void>;
   isUploading?: boolean;
+  streamText?: string;
 }
 
 function formatFileSize(bytes: number): string {
@@ -36,6 +37,7 @@ export function VlmAnalysisUploadModal({
   onOpenChange,
   onUpload,
   isUploading = false,
+  streamText = '',
 }: VlmAnalysisUploadModalProps) {
   const { t } = useTranslation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -224,6 +226,16 @@ export function VlmAnalysisUploadModal({
               disabled={isUploading}
             />
           </div>
+
+          {/* Analiz sonucu (akış) */}
+          {isUploading && streamText && (
+            <div className="space-y-2">
+              <Label>{t('vlmAnalyses.upload.result')}</Label>
+              <p className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg border p-3 text-sm">
+                {streamText}
+              </p>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

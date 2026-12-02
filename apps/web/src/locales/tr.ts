@@ -60,6 +60,7 @@ export const tr = {
       promptPlaceholder: 'Boş bırakılırsa fotoğraf detaylı şekilde analiz edilir',
       cancel: 'İptal',
       analyzing: 'Analiz ediliyor...',
+      result: 'Analiz sonucu',
       analyze: 'Analiz Et',
     },
     detail: {

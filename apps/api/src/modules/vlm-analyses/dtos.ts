@@ -53,12 +53,11 @@ export const vlmAnalysisCreateInputDto = t.Object({
 export const vlmAnalysisCreateDto = {
   body: vlmAnalysisCreateInputDto,
   response: {
-    200: vlmAnalysisResponseDto,
     422: errorResponseDto[422],
-    502: errorResponseDto[502],
   },
   detail: {
     summary: 'Create',
-    description: 'Görseli yükler, VLM agent ile analiz eder ve sonucu kaydeder',
+    description:
+      'Görseli yükler, VLM agent ile analiz eder; yanıt metin akışı (text/plain) olarak döner, akış bitince sonuç kaydedilir',
   },
 } satisfies ControllerHook;

@@ -1,3 +1,4 @@
+export * from './constants';
 export { default as vlmAnalysesController } from './controller';
 export * from './dtos';
 export * from './formatters';

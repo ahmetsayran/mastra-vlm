@@ -100,53 +100,70 @@ export abstract class VlmAnalysesService {
         type: FileLibraryAssetType.VLM_IMAGE,
       });
 
-      // VLM agent ile analiz et
-      let result: string;
-      let model: string;
+      // VLM agent ile analiz et; yanıt token token akış olarak döner
+      const uuid = crypto.randomUUID();
+      const agent = mastra.getAgent('vlmAgent');
 
-      try {
-        const agent = mastra.getAgent('vlmAgent');
+      // Yanıt dili agent'a requestContext ile iletilir
+      const requestContext = new RequestContext();
+      requestContext.set('language', language);
 
-        // Yanıt dili agent'a requestContext ile iletilir
-        const requestContext = new RequestContext();
-        requestContext.set('language', language);
+      const output = await agent.stream(
+        [
+          {
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                image: new Uint8Array(await file.arrayBuffer()),
+                mimeType: file.type,
+              },
+              { type: 'text', text: prompt },
+            ],
+          },
+        ],
+        { requestContext },
+      );
 
-        const response = await agent.generate(
-          [
-            {
-              role: 'user',
-              content: [
-                {
-                  type: 'image',
-                  image: new Uint8Array(await file.arrayBuffer()),
-                  mimeType: file.type,
-                },
-                { type: 'text', text: prompt },
-              ],
-            },
-          ],
-          { requestContext },
-        );
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          try {
+            let result = '';
+            for await (const chunk of output.textStream) {
+              result += chunk;
+              controller.enqueue(encoder.encode(chunk));
+            }
 
-        result = response.text;
-        model = response.response?.modelId ?? 'unknown';
-      } catch (error) {
-        console.error('Error in VlmAnalysesService.store (agent):', error);
-        // Analiz başarısızsa yüklenen görseli geri al
-        await FileLibraryAssetsService.destroy(imageAsset.uuid);
-        throw new BadGatewayException('Görsel analiz edilemedi');
-      }
+            if (output.error || !result) {
+              throw output.error ?? new Error('Boş yanıt');
+            }
 
-      return await prisma.vlmAnalysis.create({
-        data: {
-          prompt,
-          result,
-          model,
-          imageAssetId: imageAsset.id,
-          createdById: userId,
+            const response = await output.response;
+
+            // Akış bitince analiz kaydedilir
+            await prisma.vlmAnalysis.create({
+              data: {
+                uuid,
+                prompt,
+                result,
+                model: response?.modelId ?? 'unknown',
+                imageAssetId: imageAsset.id,
+                createdById: userId,
+              },
+            });
+
+            controller.close();
+          } catch (error) {
+            console.error('Error in VlmAnalysesService.store (agent):', error);
+            // Analiz başarısızsa yüklenen görseli geri al
+            await FileLibraryAssetsService.destroy(imageAsset.uuid);
+            controller.error(new BadGatewayException('Görsel analiz edilemedi'));
+          }
         },
-        include: imageAssetSelect,
       });
+
+      return { uuid, stream };
     } catch (error) {
       throw this.handlePrismaError(error, 'create');
     }

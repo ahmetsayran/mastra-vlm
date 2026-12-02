@@ -3,6 +3,7 @@ import { dtoWithMiddlewares } from '../../utils';
 import { PaginationService } from '../../utils/pagination';
 import { AuditLogAction, AuditLogEntity, withAuditLog } from '../audit-logs';
 import { auth, dtoWithPermission, PERMISSIONS, withPermission } from '../auth';
+import { VLM_ANALYSIS_UUID_HEADER } from './constants';
 import { vlmAnalysisCreateDto, vlmAnalysisIndexDto, vlmAnalysisShowDto } from './dtos';
 import { VlmAnalysisFormatter } from './formatters';
 import { VlmAnalysesService } from './service';
@@ -33,8 +34,15 @@ const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
   .post(
     '/',
     async ({ body, user }) => {
-      const vlmAnalysis = await VlmAnalysesService.store(body, user.id);
-      return VlmAnalysisFormatter.response(vlmAnalysis);
+      const { uuid, stream } = await VlmAnalysesService.store(body, user.id);
+
+      // Analiz metni token token akar; kaydın uuid'si başlıkta döner
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          [VLM_ANALYSIS_UUID_HEADER]: uuid,
+        },
+      });
     },
     dtoWithMiddlewares(
       vlmAnalysisCreateDto,
@@ -44,8 +52,8 @@ const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
         entityType: AuditLogEntity.VLM_ANALYSIS,
         getEntityUuid: (ctx) => {
           // @ts-ignore
-          const response = ctx.response as ReturnType<typeof VlmAnalysisFormatter.response>;
-          return response.uuid;
+          const response = ctx.response as Response;
+          return response.headers.get(VLM_ANALYSIS_UUID_HEADER) ?? '';
         },
         getDescription: () => 'Yeni görsel analizi oluşturuldu',
       }),

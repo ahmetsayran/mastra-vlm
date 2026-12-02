@@ -62,6 +62,7 @@ export const en: typeof tr = {
       promptPlaceholder: 'If left empty, the photo is analyzed in detail',
       cancel: 'Cancel',
       analyzing: 'Analyzing...',
+      result: 'Analysis result',
       analyze: 'Analyze',
     },
     detail: {

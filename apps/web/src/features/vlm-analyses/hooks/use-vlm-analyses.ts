@@ -1,9 +1,16 @@
-import { api } from '#/lib/api';
+import { env } from '#/config/env';
 import i18n, { type Language } from '#/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { vlmAnalysesListQueryOptions, vlmAnalysisKeys } from '../queries/vlm-analysis-queries';
-import type { VlmAnalysis, VlmAnalysisCreatePayload, VlmAnalysisFilters } from '../types';
+import type { VlmAnalysisCreatePayload, VlmAnalysisFilters } from '../types';
+
+// Backend'deki VLM_ANALYSIS_UUID_HEADER ile aynı
+const VLM_ANALYSIS_UUID_HEADER = 'X-Vlm-Analysis-Uuid';
+
+type VlmAnalysisCreateStreamPayload = Pick<VlmAnalysisCreatePayload, 'file' | 'prompt'> & {
+  onText: (text: string) => void;
+};
 
 /**
  * VLM Analyses Hook
@@ -26,30 +33,42 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
   });
 
   // ====================================================================
-  // ➕ CREATE (görsel yükle + analiz et)
+  // ➕ CREATE (görsel yükle + analiz et, yanıt akış olarak okunur)
   // ====================================================================
   const createMutation = useMutation({
-    mutationFn: async (payload: VlmAnalysisCreatePayload) => {
+    mutationFn: async ({ onText, ...payload }: VlmAnalysisCreateStreamPayload) => {
+      const formData = new FormData();
+      formData.append('file', payload.file);
+      // Boş prompt gönderilmez
+      if (payload.prompt) formData.append('prompt', payload.prompt);
       // Yanıt dili seçili arayüz diline göre gönderilir
-      const language = i18n.language as Language;
+      formData.append('language', i18n.language as Language);
 
-      // Boş prompt gönderilmez (multipart'ta "undefined" metni olarak gitmesin)
-      const response = await api['vlm-analyses'].post(
-        payload.prompt
-          ? { file: payload.file, prompt: payload.prompt, language }
-          : { file: payload.file, language },
-      );
+      // Akışı okumak için Eden yerine fetch kullanılır
+      const response = await fetch(`${env.apiUrl}/vlm-analyses`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
 
-      if (response.error) {
+      if (!response.ok || !response.body) {
         // API mesajları Türkçe; seçili dile göre durum koduna karşılık gelen mesaj gösterilir
         throw new Error(
-          i18n.t(
-            response.error.status === 422 ? 'vlmAnalyses.invalidFile' : 'vlmAnalyses.createError',
-          ),
+          i18n.t(response.status === 422 ? 'vlmAnalyses.invalidFile' : 'vlmAnalyses.createError'),
         );
       }
 
-      return response.data as VlmAnalysis;
+      // Analiz metni geldikçe parça parça gösterilir
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let text = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += value;
+        onText(text);
+      }
+
+      return response.headers.get(VLM_ANALYSIS_UUID_HEADER) as string;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: vlmAnalysisKeys.lists() });
