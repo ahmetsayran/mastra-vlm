@@ -63,6 +63,12 @@ export const tr = {
       result: 'Analiz sonucu',
       analyze: 'Analiz Et',
     },
+    output: {
+      summary: 'Özet',
+      objects: 'Nesneler',
+      colors: 'Renkler',
+      visibleText: 'Görseldeki yazı',
+    },
     detail: {
       title: 'Analiz Detayı',
       back: 'Geri',

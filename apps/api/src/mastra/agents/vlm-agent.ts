@@ -5,8 +5,8 @@ const INSTRUCTIONS =
 
 // Yanıt dili isteğin requestContext'indeki "language" değerine göre seçilir
 const LANGUAGE_INSTRUCTIONS = {
-  tr: 'Yanıtı Türkçe ver. Yanıtında yalnızca Türkçe kelimeler ve Türk alfabesindeki harfler kullan; Çince, Japonca, Kiril veya başka bir alfabeden karakter kesinlikle kullanma.',
-  en: 'Answer in English. Use only English words and Latin alphabet letters in your answer; never use Chinese, Japanese, Cyrillic or any other script.',
+  tr: 'Yanıtı Türkçe ver; JSON alanlarındaki tüm değerler (listeler dahil) Türkçe olsun. Yanıtında yalnızca Türkçe kelimeler ve Türk alfabesindeki harfler kullan; Çince, Japonca, Kiril veya başka bir alfabeden karakter kesinlikle kullanma.',
+  en: 'Answer in English; all JSON field values (including lists) must be in English. Use only English words and Latin alphabet letters in your answer; never use Chinese, Japanese, Cyrillic or any other script.',
 };
 
 export const vlmAgent = new Agent({

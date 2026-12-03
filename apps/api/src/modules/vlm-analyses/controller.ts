@@ -36,10 +36,10 @@ const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
     async ({ body, user }) => {
       const { uuid, stream } = await VlmAnalysesService.store(body, user.id);
 
-      // Analiz metni token token akar; kaydın uuid'si başlıkta döner
+      // Analiz JSON'u satır satır (NDJSON) akar; kaydın uuid'si başlıkta döner
       return new Response(stream, {
         headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
           [VLM_ANALYSIS_UUID_HEADER]: uuid,
         },
       });

@@ -10,7 +10,9 @@ import { env } from '#/config/env';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { VlmAnalysisResult } from '../components';
 import { useVlmAnalysis } from '../hooks';
+import type { VlmAnalysisOutput } from '../types';
 
 export default function VlmAnalysisDetailPage() {
   const { uuid } = useParams({
@@ -60,7 +62,12 @@ export default function VlmAnalysisDetailPage() {
                   <CardTitle>{vlmAnalysis.prompt}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
+                  {/* Eski analizlerde yapılandırılmış çıktı yoktur, düz metin gösterilir */}
+                  {vlmAnalysis.output ? (
+                    <VlmAnalysisResult output={vlmAnalysis.output as VlmAnalysisOutput} />
+                  ) : (
+                    <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">
                     Model: {vlmAnalysis.model} ·{' '}
                     {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}

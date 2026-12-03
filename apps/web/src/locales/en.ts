@@ -65,6 +65,12 @@ export const en: typeof tr = {
       result: 'Analysis result',
       analyze: 'Analyze',
     },
+    output: {
+      summary: 'Summary',
+      objects: 'Objects',
+      colors: 'Colors',
+      visibleText: 'Text in image',
+    },
     detail: {
       title: 'Analysis Detail',
       back: 'Back',

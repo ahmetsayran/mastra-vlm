@@ -58,6 +58,6 @@ export const vlmAnalysisCreateDto = {
   detail: {
     summary: 'Create',
     description:
-      'Görseli yükler, VLM agent ile analiz eder; yanıt metin akışı (text/plain) olarak döner, akış bitince sonuç kaydedilir',
+      'Görseli yükler, VLM agent ile analiz eder; yapılandırılmış JSON yanıt NDJSON akışı olarak döner, akış bitince sonuç kaydedilir',
   },
 } satisfies ControllerHook;

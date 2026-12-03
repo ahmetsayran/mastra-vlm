@@ -12,13 +12,16 @@ import { Textarea } from '#/components/ui/textarea';
 import { FileImage, ScanSearch, Upload, X } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { VlmAnalysisOutput } from '../types';
+import { VlmAnalysisResult } from './vlm-analysis-result';
 
 interface VlmAnalysisUploadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUpload: (file: File, prompt: string | undefined) => Promise<void>;
   isUploading?: boolean;
-  streamText?: string;
+  streamOutput?: Partial<VlmAnalysisOutput>;
+  onRevealEnd?: () => void;
 }
 
 function formatFileSize(bytes: number): string {
@@ -37,7 +40,8 @@ export function VlmAnalysisUploadModal({
   onOpenChange,
   onUpload,
   isUploading = false,
-  streamText = '',
+  streamOutput,
+  onRevealEnd,
 }: VlmAnalysisUploadModalProps) {
   const { t } = useTranslation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -101,8 +105,8 @@ export function VlmAnalysisUploadModal({
   const handleSubmit = async () => {
     if (!selectedFile) return;
 
+    // Modal, sonuç ekrana tamamen yazılıp detay sayfasına geçilene kadar açık kalır
     await onUpload(selectedFile, prompt.trim() || undefined);
-    handleClose();
   };
 
   const handleClose = () => {
@@ -228,12 +232,12 @@ export function VlmAnalysisUploadModal({
           </div>
 
           {/* Analiz sonucu (akış) */}
-          {isUploading && streamText && (
+          {streamOutput && (
             <div className="space-y-2">
               <Label>{t('vlmAnalyses.upload.result')}</Label>
-              <p className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg border p-3 text-sm">
-                {streamText}
-              </p>
+              <div className="max-h-72 overflow-y-auto rounded-lg border p-3 text-sm">
+                <VlmAnalysisResult output={streamOutput} animated onRevealEnd={onRevealEnd} />
+              </div>
             </div>
           )}
         </div>

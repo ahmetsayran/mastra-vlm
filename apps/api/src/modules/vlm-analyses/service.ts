@@ -3,6 +3,7 @@ import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library';
 import { mastra } from '../../mastra';
+import { vlmAnalysisOutputSchema } from '../../mastra/schemas/vlm-analysis-output';
 import { BadGatewayException, NotFoundException, UnprocessableEntityException } from '../../utils';
 import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
@@ -100,7 +101,7 @@ export abstract class VlmAnalysesService {
         type: FileLibraryAssetType.VLM_IMAGE,
       });
 
-      // VLM agent ile analiz et; yanıt token token akış olarak döner
+      // VLM agent ile analiz et; JSON yanıt parça parça akış olarak döner
       const uuid = crypto.randomUUID();
       const agent = mastra.getAgent('vlmAgent');
 
@@ -122,23 +123,27 @@ export abstract class VlmAnalysesService {
             ],
           },
         ],
-        { requestContext },
+        {
+          requestContext,
+          structuredOutput: { schema: vlmAnalysisOutputSchema, jsonPromptInjection: 'auto' },
+          modelSettings: { temperature: 0 },
+        },
       );
 
       const encoder = new TextEncoder();
       const stream = new ReadableStream<Uint8Array>({
         async start(controller) {
           try {
-            let result = '';
-            for await (const chunk of output.textStream) {
-              result += chunk;
-              controller.enqueue(encoder.encode(chunk));
+            // Her satır, o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON)
+            for await (const partial of output.objectStream) {
+              controller.enqueue(encoder.encode(`${JSON.stringify(partial)}\n`));
             }
 
-            if (output.error || !result) {
-              throw output.error ?? new Error('Boş yanıt');
+            if (output.error) {
+              throw output.error;
             }
 
+            const object = await output.object;
             const response = await output.response;
 
             // Akış bitince analiz kaydedilir
@@ -146,7 +151,8 @@ export abstract class VlmAnalysesService {
               data: {
                 uuid,
                 prompt,
-                result,
+                result: object.summary,
+                output: object,
                 model: response?.modelId ?? 'unknown',
                 imageAssetId: imageAsset.id,
                 createdById: userId,

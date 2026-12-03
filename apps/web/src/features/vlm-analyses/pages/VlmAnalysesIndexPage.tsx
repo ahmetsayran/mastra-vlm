@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { createVlmAnalysisColumns } from '../columns';
 import { VlmAnalysisUploadModal } from '../components';
 import { useVlmAnalyses } from '../hooks';
-import type { VlmAnalysis } from '../types';
+import type { VlmAnalysis, VlmAnalysisOutput } from '../types';
 
 export default function VlmAnalysesIndexPage() {
   const { t } = useTranslation();
@@ -28,7 +28,8 @@ export default function VlmAnalysesIndexPage() {
 
   // Modal states
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
-  const [streamText, setStreamText] = useState('');
+  const [streamOutput, setStreamOutput] = useState<Partial<VlmAnalysisOutput>>();
+  const [createdUuid, setCreatedUuid] = useState<string>();
 
   // Fetch VLM analyses
   const { vlmAnalyses, meta, isLoading, createVlmAnalysisAsync, isCreating } = useVlmAnalyses({
@@ -46,9 +47,23 @@ export default function VlmAnalysesIndexPage() {
 
   // CRUD operations
   const handleUpload = async (file: File, prompt: string | undefined) => {
-    setStreamText('');
-    const uuid = await createVlmAnalysisAsync({ file, prompt, onText: setStreamText });
-    navigate({ to: '/vlm-analyses/$uuid', params: { uuid } });
+    setStreamOutput(undefined);
+    setCreatedUuid(undefined);
+    const uuid = await createVlmAnalysisAsync({ file, prompt, onResult: setStreamOutput });
+    setCreatedUuid(uuid);
+  };
+
+  // Akış bitip sonuç ekrana tamamen yazılınca detay sayfasına geçilir
+  const handleRevealEnd = useCallback(() => {
+    if (createdUuid) navigate({ to: '/vlm-analyses/$uuid', params: { uuid: createdUuid } });
+  }, [createdUuid, navigate]);
+
+  const handleUploadModalOpenChange = (open: boolean) => {
+    setUploadModalOpen(open);
+    if (!open) {
+      setStreamOutput(undefined);
+      setCreatedUuid(undefined);
+    }
   };
 
   // Create columns with actions
@@ -114,10 +129,11 @@ export default function VlmAnalysesIndexPage() {
           {/* Modals */}
           <VlmAnalysisUploadModal
             open={uploadModalOpen}
-            onOpenChange={setUploadModalOpen}
+            onOpenChange={handleUploadModalOpenChange}
             onUpload={handleUpload}
-            isUploading={isCreating}
-            streamText={streamText}
+            isUploading={isCreating || Boolean(createdUuid)}
+            streamOutput={streamOutput}
+            onRevealEnd={handleRevealEnd}
           />
         </div>
       </PageContainer>

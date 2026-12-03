@@ -710,6 +710,8 @@ model VlmAnalysis {
   /// @prismabox.options{minLength:1,maxLength:2000}
   prompt String @db.Text
   result String @db.Text
+  /// Analizin yapılandırılmış (JSON) çıktısı
+  output Json?
   model  String @db.VarChar(255)
 
   imageAsset   FileLibraryAsset @relation("VlmAnalysisToFileLibraryAsset", fields: [imageAssetId], references: [id], onDelete: Cascade)

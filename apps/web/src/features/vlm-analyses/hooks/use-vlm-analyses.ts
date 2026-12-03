@@ -3,13 +3,13 @@ import i18n, { type Language } from '#/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { vlmAnalysesListQueryOptions, vlmAnalysisKeys } from '../queries/vlm-analysis-queries';
-import type { VlmAnalysisCreatePayload, VlmAnalysisFilters } from '../types';
+import type { VlmAnalysisCreatePayload, VlmAnalysisFilters, VlmAnalysisOutput } from '../types';
 
 // Backend'deki VLM_ANALYSIS_UUID_HEADER ile aynı
 const VLM_ANALYSIS_UUID_HEADER = 'X-Vlm-Analysis-Uuid';
 
 type VlmAnalysisCreateStreamPayload = Pick<VlmAnalysisCreatePayload, 'file' | 'prompt'> & {
-  onText: (text: string) => void;
+  onResult: (output: Partial<VlmAnalysisOutput>) => void;
 };
 
 /**
@@ -33,10 +33,10 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
   });
 
   // ====================================================================
-  // ➕ CREATE (görsel yükle + analiz et, yanıt akış olarak okunur)
+  // ➕ CREATE (görsel yükle + analiz et, JSON yanıt akış olarak okunur)
   // ====================================================================
   const createMutation = useMutation({
-    mutationFn: async ({ onText, ...payload }: VlmAnalysisCreateStreamPayload) => {
+    mutationFn: async ({ onResult, ...payload }: VlmAnalysisCreateStreamPayload) => {
       const formData = new FormData();
       formData.append('file', payload.file);
       // Boş prompt gönderilmez
@@ -58,14 +58,17 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
         );
       }
 
-      // Analiz metni geldikçe parça parça gösterilir
+      // Her satır o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON); en sonuncusu gösterilir
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-      let text = '';
+      let buffer = '';
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        text += value;
-        onText(text);
+        buffer += value;
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+        const completeLines = lines.filter(Boolean);
+        if (completeLines.length > 0) onResult(JSON.parse(completeLines[completeLines.length - 1]));
       }
 
       return response.headers.get(VLM_ANALYSIS_UUID_HEADER) as string;
