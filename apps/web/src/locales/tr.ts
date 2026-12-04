@@ -64,6 +64,7 @@ export const tr = {
       analyze: 'Analiz Et',
     },
     output: {
+      answer: 'Cevap',
       summary: 'Özet',
       objects: 'Nesneler',
       colors: 'Renkler',

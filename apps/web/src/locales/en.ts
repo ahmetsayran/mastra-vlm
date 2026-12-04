@@ -66,6 +66,7 @@ export const en: typeof tr = {
       analyze: 'Analyze',
     },
     output: {
+      answer: 'Answer',
       summary: 'Summary',
       objects: 'Objects',
       colors: 'Colors',

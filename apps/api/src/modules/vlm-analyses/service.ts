@@ -109,6 +109,11 @@ export abstract class VlmAnalysesService {
       const requestContext = new RequestContext();
       requestContext.set('language', language);
 
+      // Soru yazılmadıysa cevap alanı istenmez, yalnızca genel analiz yapılır
+      const schema = data.prompt
+        ? vlmAnalysisOutputSchema
+        : vlmAnalysisOutputSchema.omit({ answer: true });
+
       const output = await agent.stream(
         [
           {
@@ -125,7 +130,7 @@ export abstract class VlmAnalysesService {
         ],
         {
           requestContext,
-          structuredOutput: { schema: vlmAnalysisOutputSchema, jsonPromptInjection: 'auto' },
+          structuredOutput: { schema, jsonPromptInjection: 'auto' },
           modelSettings: { temperature: 0 },
         },
       );
@@ -151,7 +156,8 @@ export abstract class VlmAnalysesService {
               data: {
                 uuid,
                 prompt,
-                result: object.summary,
+                // Soru sorulduysa cevabı, yoksa özeti listede gösterilir
+                result: ('answer' in object && object.answer) || object.summary,
                 output: object,
                 model: response?.modelId ?? 'unknown',
                 imageAssetId: imageAsset.id,

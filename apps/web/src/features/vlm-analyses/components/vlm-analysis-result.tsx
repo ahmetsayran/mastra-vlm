@@ -34,11 +34,12 @@ export function VlmAnalysisResult({
 }: VlmAnalysisResultProps) {
   const { t } = useTranslation();
 
+  const answer = output.answer ?? '';
   const summary = output.summary ?? '';
   const objects = cleanList(output.objects);
   const colors = cleanList(output.colors);
   const visibleText = output.visibleText ?? '';
-  const total = [summary, ...objects, ...colors, visibleText].join('').length;
+  const total = [answer, summary, ...objects, ...colors, visibleText].join('').length;
 
   const [started, setStarted] = useState(!animated);
   const [revealed, setRevealed] = useState(animated ? 0 : Number.POSITIVE_INFINITY);
@@ -74,6 +75,7 @@ export function VlmAnalysisResult({
     budget -= value.length;
     return part;
   };
+  const shownAnswer = take(answer);
   const shownSummary = take(summary);
   const shownObjects = objects.map(take).filter(Boolean);
   const shownColors = colors.map(take).filter(Boolean);
@@ -81,6 +83,11 @@ export function VlmAnalysisResult({
 
   return (
     <div className="space-y-4">
+      {shownAnswer && (
+        <Section title={t('vlmAnalyses.output.answer')}>
+          <p className="whitespace-pre-wrap font-medium">{shownAnswer}</p>
+        </Section>
+      )}
       {shownSummary && (
         <Section title={t('vlmAnalyses.output.summary')}>
           <p className="whitespace-pre-wrap">{shownSummary}</p>
