@@ -110,6 +110,9 @@ export function VlmAnalysisUploadModal({
   };
 
   const handleClose = () => {
+    // Analiz sürerken modal kapatılamaz
+    if (isUploading) return;
+
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
