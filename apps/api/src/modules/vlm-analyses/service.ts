@@ -7,7 +7,7 @@ import { vlmAnalysisOutputSchema } from '../../mastra/schemas/vlm-analysis-outpu
 import { BadGatewayException, NotFoundException, UnprocessableEntityException } from '../../utils';
 import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
-import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery } from './types';
+import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery, VlmAnalysisOutput } from './types';
 
 const DEFAULT_PROMPTS = {
   tr: 'Bu fotoğrafı detaylı şekilde analiz et.',
@@ -148,7 +148,8 @@ export abstract class VlmAnalysesService {
               throw output.error;
             }
 
-            const object = await output.object;
+            // Soru yazılmadıysa answer alanı gelmez
+            const object = (await output.object) as VlmAnalysisOutput;
             const response = await output.response;
 
             // Akış bitince analiz kaydedilir
@@ -157,7 +158,7 @@ export abstract class VlmAnalysesService {
                 uuid,
                 prompt,
                 // Soru sorulduysa cevabı, yoksa özeti listede gösterilir
-                result: ('answer' in object && object.answer) || object.summary,
+                result: object.answer || object.summary,
                 output: object,
                 model: response?.modelId ?? 'unknown',
                 imageAssetId: imageAsset.id,
