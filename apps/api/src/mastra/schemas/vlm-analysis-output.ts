@@ -2,6 +2,21 @@ import { z } from 'zod';
 
 // Analiz cevabının JSON yapısı (structuredOutput şeması)
 export const vlmAnalysisOutputSchema = z.object({
+  category: z
+    .enum([
+      'person',
+      'animal',
+      'nature',
+      'food',
+      'object',
+      'vehicle',
+      'place',
+      'document',
+      'screenshot',
+      'chart',
+      'other',
+    ])
+    .describe('Görselin türü (listedeki değerlerden biri)'),
   answer: z
     .string()
     .describe(

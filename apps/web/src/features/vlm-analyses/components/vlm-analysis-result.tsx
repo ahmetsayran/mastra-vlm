@@ -32,8 +32,12 @@ export function VlmAnalysisResult({
   animated = false,
   onRevealEnd,
 }: VlmAnalysisResultProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
+  // Akış sırasında yarım gelen tür değeri gösterilmez
+  const category = i18n.exists(`vlmAnalyses.categories.${output.category}`)
+    ? output.category
+    : undefined;
   const answer = output.answer ?? '';
   const summary = output.summary ?? '';
   const objects = cleanList(output.objects);
@@ -83,6 +87,11 @@ export function VlmAnalysisResult({
 
   return (
     <div className="space-y-4">
+      {started && category && (
+        <Section title={t('vlmAnalyses.output.category')}>
+          <Badge>{t(`vlmAnalyses.categories.${category}`)}</Badge>
+        </Section>
+      )}
       {shownAnswer && (
         <Section title={t('vlmAnalyses.output.answer')}>
           <p className="whitespace-pre-wrap font-medium">{shownAnswer}</p>
