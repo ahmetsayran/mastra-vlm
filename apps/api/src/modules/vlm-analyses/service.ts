@@ -105,9 +105,10 @@ export abstract class VlmAnalysesService {
       const uuid = crypto.randomUUID();
       const agent = mastra.getAgent('vlmAgent');
 
-      // Yanıt dili agent'a requestContext ile iletilir
+      // Yanıt dili ve kullanıcı agent'a requestContext ile iletilir
       const requestContext = new RequestContext();
       requestContext.set('language', language);
+      requestContext.set('userId', userId);
 
       // Soru yazılmadıysa cevap alanı istenmez, yalnızca genel analiz yapılır
       const schema = data.prompt
@@ -130,7 +131,7 @@ export abstract class VlmAnalysesService {
         ],
         {
           requestContext,
-          structuredOutput: { schema, jsonPromptInjection: 'auto' },
+          structuredOutput: { schema, jsonPromptInjection: 'system' },
           modelSettings: { temperature: 0 },
         },
       );
