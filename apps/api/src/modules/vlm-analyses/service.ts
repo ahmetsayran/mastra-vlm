@@ -149,6 +149,11 @@ export abstract class VlmAnalysesService {
               throw output.error;
             }
 
+            // Giriş filtresi soruyu engellediyse analiz kaydedilmez
+            if (output.tripwire) {
+              throw new UnprocessableEntityException(output.tripwire.reason);
+            }
+
             // Soru yazılmadıysa answer alanı gelmez
             const object = (await output.object) as VlmAnalysisOutput;
             const response = await output.response;
