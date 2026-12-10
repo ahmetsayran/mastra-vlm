@@ -708,11 +708,13 @@ model VlmAnalysis {
   uuid String @unique @default(uuid())
 
   /// @prismabox.options{minLength:1,maxLength:2000}
-  prompt String @db.Text
-  result String @db.Text
+  prompt    String                       @db.Text
+  result    String                       @db.Text
   /// Analizin yapılandırılmış (JSON) çıktısı
-  output Json?
-  model  String @db.VarChar(255)
+  output    Json?
+  model     String                       @db.VarChar(255)
+  /// Analiz özetinin vektörü (benzerlik araması için)
+  embedding Unsupported("vector(2048)")?
 
   imageAsset   FileLibraryAsset @relation("VlmAnalysisToFileLibraryAsset", fields: [imageAssetId], references: [id], onDelete: Cascade)
   /// @prismabox.hide
