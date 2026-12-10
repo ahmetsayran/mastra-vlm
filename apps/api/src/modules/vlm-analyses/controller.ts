@@ -4,11 +4,13 @@ import { PaginationService } from '../../utils/pagination';
 import { AuditLogAction, AuditLogEntity, withAuditLog } from '../audit-logs';
 import { auth, dtoWithPermission, PERMISSIONS, withPermission } from '../auth';
 import { VLM_ANALYSIS_UUID_HEADER } from './constants';
+import { vlmAnalysesCron } from './cron';
 import { vlmAnalysisCreateDto, vlmAnalysisIndexDto, vlmAnalysisShowDto } from './dtos';
 import { VlmAnalysisFormatter } from './formatters';
 import { VlmAnalysesService } from './service';
 
 const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
+  .use(vlmAnalysesCron)
   .use(auth())
   .get(
     '/',

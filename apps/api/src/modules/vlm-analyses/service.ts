@@ -3,6 +3,7 @@ import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library';
 import { mastra } from '../../mastra';
+import { vlmEmbedder } from '../../mastra/embedders/vlm-embedder';
 import { vlmAnalysisOutputSchema } from '../../mastra/schemas/vlm-analysis-output';
 import { BadGatewayException, NotFoundException, UnprocessableEntityException } from '../../utils';
 import { PaginationService } from '../../utils/pagination';
@@ -173,6 +174,11 @@ export abstract class VlmAnalysesService {
             });
 
             controller.close();
+
+            // Yeni analizin özeti arka planda vektöre çevrilir
+            VlmAnalysesService.embedMissing().catch((error) =>
+              console.error('Error in VlmAnalysesService.embedMissing:', error),
+            );
           } catch (error) {
             console.error('Error in VlmAnalysesService.store (agent):', error);
             // Analiz başarısızsa yüklenen görseli geri al
@@ -185,6 +191,46 @@ export abstract class VlmAnalysesService {
       return { uuid, stream };
     } catch (error) {
       throw this.handlePrismaError(error, 'create');
+    }
+  }
+
+  // Özeti vektöre çevrilmemiş analizleri 50'şerlik gruplarla vektöre çevirir
+  static async embedMissing() {
+    let count = 0;
+
+    while (true) {
+      // Eski analizlerde yapılandırılmış çıktı yoktur, düz metin sonuç kullanılır; boş metinler atlanır
+      const vlmAnalyses = await prisma.$queryRaw<{ id: number; text: string }[]>`
+        SELECT "id", "text"
+        FROM (
+          SELECT "id", COALESCE(NULLIF("output"->>'summary', ''), "result") AS "text"
+          FROM "vlm_analyses"
+          WHERE "embedding" IS NULL AND "deleted_at" IS NULL
+        ) AS "pending"
+        WHERE "text" <> ''
+        ORDER BY "id"
+        LIMIT 50
+      `;
+
+      if (vlmAnalyses.length === 0) {
+        return count;
+      }
+
+      const { embeddings } = await vlmEmbedder.doEmbed({
+        values: vlmAnalyses.map((vlmAnalysis) => vlmAnalysis.text),
+      });
+
+      await prisma.$transaction(
+        vlmAnalyses.map(
+          (vlmAnalysis, index) => prisma.$executeRaw`
+            UPDATE "vlm_analyses"
+            SET "embedding" = ${JSON.stringify(embeddings[index])}::vector
+            WHERE "id" = ${vlmAnalysis.id}
+          `,
+        ),
+      );
+
+      count += vlmAnalyses.length;
     }
   }
 }
