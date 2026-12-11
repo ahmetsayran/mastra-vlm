@@ -41,6 +41,9 @@ export const en: typeof tr = {
     createSuccess: 'Analysis completed',
     createError: 'Image could not be analyzed',
     invalidFile: 'Invalid file. Supported formats: JPEG, PNG, WEBP, GIF (max 10MB).',
+    promptBlocked:
+      'Your question was blocked by the safety filter. Please write a different question.',
+    rateLimited: 'The analysis request limit has been reached. Please try again later.',
     columns: {
       image: 'Image',
       prompt: 'Question',

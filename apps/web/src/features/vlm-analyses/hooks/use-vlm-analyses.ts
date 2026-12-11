@@ -8,6 +8,13 @@ import type { VlmAnalysisCreatePayload, VlmAnalysisFilters, VlmAnalysisOutput } 
 // Backend'deki VLM_ANALYSIS_UUID_HEADER ile aynı
 const VLM_ANALYSIS_UUID_HEADER = 'X-Vlm-Analysis-Uuid';
 
+// API mesajları Türkçe; seçili dile göre durum koduna karşılık gelen mesaj gösterilir
+const CREATE_ERROR_MESSAGES = {
+  400: 'vlmAnalyses.promptBlocked',
+  422: 'vlmAnalyses.invalidFile',
+  429: 'vlmAnalyses.rateLimited',
+} as const;
+
 type VlmAnalysisCreateStreamPayload = Pick<VlmAnalysisCreatePayload, 'file' | 'prompt'> & {
   onResult: (output: Partial<VlmAnalysisOutput>) => void;
 };
@@ -52,23 +59,31 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
       });
 
       if (!response.ok || !response.body) {
-        // API mesajları Türkçe; seçili dile göre durum koduna karşılık gelen mesaj gösterilir
         throw new Error(
-          i18n.t(response.status === 422 ? 'vlmAnalyses.invalidFile' : 'vlmAnalyses.createError'),
+          i18n.t(
+            CREATE_ERROR_MESSAGES[response.status as keyof typeof CREATE_ERROR_MESSAGES] ??
+              'vlmAnalyses.createError',
+          ),
         );
       }
 
       // Her satır o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON); en sonuncusu gösterilir
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += value;
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-        const completeLines = lines.filter(Boolean);
-        if (completeLines.length > 0) onResult(JSON.parse(completeLines[completeLines.length - 1]));
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+          const completeLines = lines.filter(Boolean);
+          if (completeLines.length > 0)
+            onResult(JSON.parse(completeLines[completeLines.length - 1]));
+        }
+      } catch {
+        // Analiz akış başladıktan sonra başarısız olursa bağlantı hatası yerine genel mesaj gösterilir
+        throw new Error(i18n.t('vlmAnalyses.createError'));
       }
 
       return response.headers.get(VLM_ANALYSIS_UUID_HEADER) as string;

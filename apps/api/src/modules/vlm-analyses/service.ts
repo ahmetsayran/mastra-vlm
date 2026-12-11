@@ -6,7 +6,13 @@ import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library
 import { mastra } from '../../mastra';
 import { vlmEmbedder } from '../../mastra/embedders/vlm-embedder';
 import { vlmAnalysisOutputSchema } from '../../mastra/schemas/vlm-analysis-output';
-import { BadGatewayException, NotFoundException, UnprocessableEntityException } from '../../utils';
+import {
+  BadGatewayException,
+  BadRequestException,
+  NotFoundException,
+  TooManyRequestsException,
+  UnprocessableEntityException,
+} from '../../utils';
 import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
 import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery, VlmAnalysisOutput } from './types';
@@ -40,6 +46,30 @@ export abstract class VlmAnalysesService {
     }
     console.error(`Error in VlmAnalysesService.${context}:`, error);
     throw error;
+  }
+
+  // Model ara sıra bozuk JSON yazar; bu durumda analiz baştan tekrar denenir
+  private static isInvalidJsonError(error: unknown) {
+    return (
+      error instanceof MastraError && error.id === 'STRUCTURED_OUTPUT_SCHEMA_VALIDATION_FAILED'
+    );
+  }
+
+  // Analiz hatası, arayüzün dile göre mesaj seçebilmesi için uygun HTTP durum koduna çevrilir
+  private static handleAgentError(error: unknown, blocked: boolean): never {
+    // Giriş filtresi soruyu engelledi
+    if (blocked) {
+      throw new BadRequestException('Soru güvenlik filtresine takıldı');
+    }
+
+    console.error('Error in VlmAnalysesService.store (agent):', error);
+
+    // Model sağlayıcısının istek sınırı doldu
+    if ((error as { statusCode?: number } | undefined)?.statusCode === 429) {
+      throw new TooManyRequestsException('Analiz istek sınırı doldu');
+    }
+
+    throw new BadGatewayException('Görsel analiz edilemedi');
   }
 
   static async index(query: VlmAnalysisIndexQuery, userId: string) {
@@ -121,8 +151,10 @@ export abstract class VlmAnalysesService {
         : vlmAnalysisOutputSchema.omit({ answer: true });
 
       const image = new Uint8Array(await file.arrayBuffer());
-      const streamAnalysis = () =>
-        agent.stream(
+
+      // Analizi başlatır ve ilk kısmi sonucu bekler; model hiç sonuç üretmeden biterse "done" döner
+      const startAnalysis = async () => {
+        const output = await agent.stream(
           [
             {
               role: 'user',
@@ -138,37 +170,54 @@ export abstract class VlmAnalysesService {
             modelSettings: { temperature: 0 },
           },
         );
+        const partials = output.objectStream[Symbol.asyncIterator]();
+
+        return { output, partials, first: await partials.next() };
+      };
+
+      let attempt = 1;
+      let analysis = await startAnalysis();
+
+      while (
+        analysis.first.done &&
+        this.isInvalidJsonError(analysis.output.error) &&
+        attempt < MAX_ANALYSIS_ATTEMPTS
+      ) {
+        attempt++;
+        analysis = await startAnalysis();
+      }
+
+      // Analiz hiç sonuç üretmeden başarısız olduysa akış açılmadan HTTP hatası döner
+      if (analysis.first.done) {
+        await FileLibraryAssetsService.destroy(imageAsset.uuid);
+        this.handleAgentError(analysis.output.error, !!analysis.output.tripwire);
+      }
 
       const encoder = new TextEncoder();
       const stream = new ReadableStream<Uint8Array>({
         async start(controller) {
           try {
-            let output!: Awaited<ReturnType<typeof streamAnalysis>>;
-
-            for (let attempt = 1; attempt <= MAX_ANALYSIS_ATTEMPTS; attempt++) {
-              output = await streamAnalysis();
-
+            while (true) {
               // Her satır, o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON)
-              for await (const partial of output.objectStream) {
-                controller.enqueue(encoder.encode(`${JSON.stringify(partial)}\n`));
+              for (let next = analysis.first; !next.done; next = await analysis.partials.next()) {
+                controller.enqueue(encoder.encode(`${JSON.stringify(next.value)}\n`));
               }
 
-              // Model ara sıra bozuk JSON yazar; bu durumda analiz baştan tekrar denenir
               if (
-                !(output.error instanceof MastraError) ||
-                output.error.id !== 'STRUCTURED_OUTPUT_SCHEMA_VALIDATION_FAILED'
+                !VlmAnalysesService.isInvalidJsonError(analysis.output.error) ||
+                attempt >= MAX_ANALYSIS_ATTEMPTS
               ) {
                 break;
               }
+
+              attempt++;
+              analysis = await startAnalysis();
             }
+
+            const { output } = analysis;
 
             if (output.error) {
               throw output.error;
-            }
-
-            // Giriş filtresi soruyu engellediyse analiz kaydedilmez
-            if (output.tripwire) {
-              throw new UnprocessableEntityException(output.tripwire.reason);
             }
 
             // Soru yazılmadıysa answer alanı gelmez

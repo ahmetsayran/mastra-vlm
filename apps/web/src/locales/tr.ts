@@ -39,6 +39,8 @@ export const tr = {
     createSuccess: 'Analiz tamamlandı',
     createError: 'Görsel analiz edilemedi',
     invalidFile: 'Geçersiz dosya. Desteklenen formatlar: JPEG, PNG, WEBP, GIF (en fazla 10MB).',
+    promptBlocked: 'Sorunuz güvenlik filtresine takıldı. Lütfen farklı bir soru yazın.',
+    rateLimited: 'Analiz istek sınırı doldu. Lütfen daha sonra tekrar deneyin.',
     columns: {
       image: 'Görsel',
       prompt: 'Soru',

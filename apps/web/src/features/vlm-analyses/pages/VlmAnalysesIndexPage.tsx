@@ -49,8 +49,13 @@ export default function VlmAnalysesIndexPage() {
   const handleUpload = async (file: File, prompt: string | undefined) => {
     setStreamOutput(undefined);
     setCreatedUuid(undefined);
-    const uuid = await createVlmAnalysisAsync({ file, prompt, onResult: setStreamOutput });
-    setCreatedUuid(uuid);
+    try {
+      const uuid = await createVlmAnalysisAsync({ file, prompt, onResult: setStreamOutput });
+      setCreatedUuid(uuid);
+    } catch {
+      // Hata mesajı hook'ta gösterilir; yarım kalan sonuç temizlenir
+      setStreamOutput(undefined);
+    }
   };
 
   // Akış bitip sonuç ekrana tamamen yazılınca detay sayfasına geçilir
