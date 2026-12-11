@@ -1,3 +1,4 @@
+import { MastraError } from '@mastra/core/error';
 import { RequestContext } from '@mastra/core/request-context';
 import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
@@ -9,6 +10,9 @@ import { BadGatewayException, NotFoundException, UnprocessableEntityException } 
 import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
 import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery, VlmAnalysisOutput } from './types';
+
+// Model bozuk JSON yazarsa analiz en fazla bu kadar denenir
+const MAX_ANALYSIS_ATTEMPTS = 2;
 
 const DEFAULT_PROMPTS = {
   tr: 'Bu fotoğrafı detaylı şekilde analiz et.',
@@ -116,34 +120,46 @@ export abstract class VlmAnalysesService {
         ? vlmAnalysisOutputSchema
         : vlmAnalysisOutputSchema.omit({ answer: true });
 
-      const output = await agent.stream(
-        [
+      const image = new Uint8Array(await file.arrayBuffer());
+      const streamAnalysis = () =>
+        agent.stream(
+          [
+            {
+              role: 'user',
+              content: [
+                { type: 'image', image, mimeType: file.type },
+                { type: 'text', text: prompt },
+              ],
+            },
+          ],
           {
-            role: 'user',
-            content: [
-              {
-                type: 'image',
-                image: new Uint8Array(await file.arrayBuffer()),
-                mimeType: file.type,
-              },
-              { type: 'text', text: prompt },
-            ],
+            requestContext,
+            structuredOutput: { schema, jsonPromptInjection: 'system' },
+            modelSettings: { temperature: 0 },
           },
-        ],
-        {
-          requestContext,
-          structuredOutput: { schema, jsonPromptInjection: 'system' },
-          modelSettings: { temperature: 0 },
-        },
-      );
+        );
 
       const encoder = new TextEncoder();
       const stream = new ReadableStream<Uint8Array>({
         async start(controller) {
           try {
-            // Her satır, o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON)
-            for await (const partial of output.objectStream) {
-              controller.enqueue(encoder.encode(`${JSON.stringify(partial)}\n`));
+            let output!: Awaited<ReturnType<typeof streamAnalysis>>;
+
+            for (let attempt = 1; attempt <= MAX_ANALYSIS_ATTEMPTS; attempt++) {
+              output = await streamAnalysis();
+
+              // Her satır, o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON)
+              for await (const partial of output.objectStream) {
+                controller.enqueue(encoder.encode(`${JSON.stringify(partial)}\n`));
+              }
+
+              // Model ara sıra bozuk JSON yazar; bu durumda analiz baştan tekrar denenir
+              if (
+                !(output.error instanceof MastraError) ||
+                output.error.id !== 'STRUCTURED_OUTPUT_SCHEMA_VALIDATION_FAILED'
+              ) {
+                break;
+              }
             }
 
             if (output.error) {
