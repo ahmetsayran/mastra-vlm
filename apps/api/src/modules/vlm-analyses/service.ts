@@ -3,6 +3,7 @@ import { RequestContext } from '@mastra/core/request-context';
 import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library';
+import { getStoragePath } from '../../core';
 import { mastra } from '../../mastra';
 import { vlmEmbedder } from '../../mastra/embedders/vlm-embedder';
 import { vlmAnalysisOutputSchema } from '../../mastra/schemas/vlm-analysis-output';
@@ -15,7 +16,12 @@ import {
 } from '../../utils';
 import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
-import type { VlmAnalysisCreatePayload, VlmAnalysisIndexQuery, VlmAnalysisOutput } from './types';
+import type {
+  VlmAnalysisCreatePayload,
+  VlmAnalysisIndexQuery,
+  VlmAnalysisMessageCreatePayload,
+  VlmAnalysisOutput,
+} from './types';
 
 // Model bozuk JSON yazarsa analiz en fazla bu kadar denenir
 const MAX_ANALYSIS_ATTEMPTS = 2;
@@ -62,7 +68,7 @@ export abstract class VlmAnalysesService {
       throw new BadRequestException('Soru güvenlik filtresine takıldı');
     }
 
-    console.error('Error in VlmAnalysesService.store (agent):', error);
+    console.error('Error in VlmAnalysesService (agent):', error);
 
     // Model sağlayıcısının istek sınırı doldu
     if ((error as { statusCode?: number } | undefined)?.statusCode === 429) {
@@ -254,6 +260,118 @@ export abstract class VlmAnalysesService {
       });
 
       return { uuid, stream };
+    } catch (error) {
+      throw this.handlePrismaError(error, 'create');
+    }
+  }
+
+  // Analizin sohbet mesajlarını getirir; sohbetin id'si analizin uuid'sidir
+  static async messages(uuid: string, userId: string) {
+    try {
+      // Analiz kullanıcıya ait değilse 404 döner
+      await this.show(uuid, userId);
+
+      const memory = await mastra.getAgent('vlmChatAgent').getMemory();
+      const thread = await memory?.getThreadById({ threadId: uuid });
+
+      if (!memory || !thread) {
+        return [];
+      }
+
+      const { messages } = await memory.recall({
+        threadId: uuid,
+        resourceId: userId,
+        perPage: false,
+      });
+
+      return messages.filter((message) => message.role === 'user' || message.role === 'assistant');
+    } catch (error) {
+      throw this.handlePrismaError(error, 'find');
+    }
+  }
+
+  static async storeMessage(uuid: string, data: VlmAnalysisMessageCreatePayload, userId: string) {
+    try {
+      // Analiz kullanıcıya ait değilse 404 döner
+      const vlmAnalysis = await this.show(uuid, userId);
+      const language = data.language ?? 'tr';
+
+      const agent = mastra.getAgent('vlmChatAgent');
+
+      // Yanıt dili ve kullanıcı agent'a requestContext ile iletilir
+      const requestContext = new RequestContext();
+      requestContext.set('language', language);
+      requestContext.set('userId', userId);
+
+      const image = Bun.file(getStoragePath(vlmAnalysis.imageAsset.path));
+
+      // Görsel ve ilk analiz her soruda bağlam olarak verilir; hafızaya yalnızca soru ve cevap kaydedilir
+      const output = await agent.stream(data.message, {
+        requestContext,
+        memory: { thread: uuid, resource: userId },
+        context: [
+          {
+            role: 'user',
+            content: [
+              { type: 'image', image: await image.bytes(), mediaType: image.type },
+              {
+                type: 'text',
+                text: `Görselin analizi: ${JSON.stringify(vlmAnalysis.output ?? vlmAnalysis.result)}`,
+              },
+            ],
+          },
+        ],
+        modelSettings: { temperature: 0 },
+      });
+
+      // Cevap metni parçaları; araç çağrısından sonra gelen metin bir satır boşlukla ayrılır
+      const answer = async function* () {
+        let afterTool = false;
+        let started = false;
+
+        for await (const chunk of output.fullStream) {
+          if (chunk.type === 'tool-result') {
+            afterTool = true;
+          }
+
+          if (chunk.type === 'text-delta') {
+            yield `${afterTool && started ? '\n\n' : ''}${chunk.payload.text}`;
+            afterTool = false;
+            started = true;
+          }
+        }
+      };
+
+      // İlk metin parçası beklenir; model hiç cevap üretmeden biterse akış açılmadan HTTP hatası döner
+      const chunks = answer();
+      const first = await chunks.next();
+
+      if (first.done) {
+        this.handleAgentError(output.error, !!output.tripwire);
+      }
+
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          try {
+            // Cevap metni parça parça akar
+            for (let next: IteratorResult<string> = first; !next.done; next = await chunks.next()) {
+              controller.enqueue(encoder.encode(next.value));
+            }
+
+            if (output.error) {
+              throw output.error;
+            }
+
+            controller.close();
+          } catch (error) {
+            console.error('Error in VlmAnalysesService.storeMessage (agent):', error);
+            controller.error(new BadGatewayException('Cevap oluşturulamadı'));
+          }
+        },
+      });
+
+      return stream;
     } catch (error) {
       throw this.handlePrismaError(error, 'create');
     }

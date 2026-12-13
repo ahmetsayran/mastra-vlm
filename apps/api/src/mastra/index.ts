@@ -1,9 +1,10 @@
 import { Mastra } from '@mastra/core';
 import { PostgresStore } from '@mastra/pg';
 import { vlmAgent } from './agents/vlm-agent';
+import { vlmChatAgent } from './agents/vlm-chat-agent';
 
 export const mastra = new Mastra({
-  agents: { vlmAgent },
+  agents: { vlmAgent, vlmChatAgent },
   storage: new PostgresStore({
     id: 'mastra-storage',
     connectionString: process.env.DATABASE_URL!,

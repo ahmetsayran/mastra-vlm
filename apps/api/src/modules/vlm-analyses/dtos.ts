@@ -61,3 +61,43 @@ export const vlmAnalysisCreateDto = {
       'Görseli yükler, VLM agent ile analiz eder; yapılandırılmış JSON yanıt NDJSON akışı olarak döner, akış bitince sonuç kaydedilir',
   },
 } satisfies ControllerHook;
+
+export const vlmAnalysisMessageResponseDto = t.Object({
+  id: t.String(),
+  role: t.Union([t.Literal('user'), t.Literal('assistant')]),
+  content: t.String(),
+  createdAt: t.Date(),
+});
+
+export const vlmAnalysisMessageIndexDto = {
+  params: t.Object({
+    uuid: uuidValidation,
+  }),
+  response: { 200: t.Array(vlmAnalysisMessageResponseDto), 404: errorResponseDto[404] },
+  detail: {
+    summary: 'Messages',
+    description: 'Görsel analizi hakkındaki sohbet mesajlarını döndürür',
+  },
+} satisfies ControllerHook;
+
+export const vlmAnalysisMessageCreateInputDto = t.Object({
+  message: t.String({ minLength: 1, maxLength: 2000 }),
+  // Yanıt dili (web'deki dil seçimi)
+  language: t.Optional(t.Union([t.Literal('tr'), t.Literal('en')])),
+});
+
+export const vlmAnalysisMessageCreateDto = {
+  params: t.Object({
+    uuid: uuidValidation,
+  }),
+  body: vlmAnalysisMessageCreateInputDto,
+  response: {
+    404: errorResponseDto[404],
+    422: errorResponseDto[422],
+  },
+  detail: {
+    summary: 'Create Message',
+    description:
+      'Görsel hakkında soru sorar; cevap metin akışı olarak döner, mesajlar sohbet hafızasına kaydedilir',
+  },
+} satisfies ControllerHook;
