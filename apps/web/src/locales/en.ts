@@ -92,6 +92,7 @@ export const en: typeof tr = {
     detail: {
       title: 'Analysis Detail',
       back: 'Back',
+      model: 'Model',
     },
     chat: {
       title: 'Chat',

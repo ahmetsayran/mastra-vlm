@@ -89,6 +89,7 @@ export const tr = {
     detail: {
       title: 'Analiz Detayı',
       back: 'Geri',
+      model: 'Model',
     },
     chat: {
       title: 'Sohbet',

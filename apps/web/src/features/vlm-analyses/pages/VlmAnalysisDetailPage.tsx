@@ -70,7 +70,7 @@ export default function VlmAnalysisDetailPage() {
                       <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      Model: {vlmAnalysis.model} ·{' '}
+                      {t('vlmAnalyses.detail.model')}: {vlmAnalysis.model} ·{' '}
                       {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
                     </p>
                   </CardContent>
