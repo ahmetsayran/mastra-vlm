@@ -90,5 +90,14 @@ export const tr = {
       title: 'Analiz Detayı',
       back: 'Geri',
     },
+    chat: {
+      title: 'Sohbet',
+      empty: 'Bu fotoğraf hakkında bir soru sorun.',
+      placeholder: 'Sorunuzu yazın...',
+      send: 'Gönder',
+      thinking: 'Yazıyor...',
+      listError: 'Sohbet mesajları yüklenemedi',
+      sendError: 'Cevap alınamadı',
+    },
   },
 };

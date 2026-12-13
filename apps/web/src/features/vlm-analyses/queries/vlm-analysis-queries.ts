@@ -1,7 +1,7 @@
 import { api } from '#/lib/api';
 import i18n from '#/lib/i18n';
 import { queryOptions } from '@tanstack/react-query';
-import type { VlmAnalysis, VlmAnalysisFilters } from '../types';
+import type { VlmAnalysis, VlmAnalysisFilters, VlmAnalysisMessage } from '../types';
 
 // ====================================================================
 // Query Keys
@@ -12,6 +12,7 @@ export const vlmAnalysisKeys = {
   list: (filters?: VlmAnalysisFilters) => [...vlmAnalysisKeys.lists(), filters] as const,
   details: () => [...vlmAnalysisKeys.all, 'detail'] as const,
   detail: (uuid: string) => [...vlmAnalysisKeys.details(), uuid] as const,
+  messages: (uuid: string) => [...vlmAnalysisKeys.detail(uuid), 'messages'] as const,
 };
 
 // ====================================================================
@@ -47,6 +48,24 @@ export const vlmAnalysisQueryOptions = (uuid: string) =>
       }
 
       return response.data as VlmAnalysis;
+    },
+    enabled: !!uuid,
+  });
+
+// ====================================================================
+// 💬 VLM ANALYSIS MESSAGES QUERY
+// ====================================================================
+export const vlmAnalysisMessagesQueryOptions = (uuid: string) =>
+  queryOptions({
+    queryKey: vlmAnalysisKeys.messages(uuid),
+    queryFn: async () => {
+      const response = await api['vlm-analyses']({ uuid }).messages.get();
+
+      if (response.error) {
+        throw new Error(i18n.t('vlmAnalyses.chat.listError'));
+      }
+
+      return response.data as VlmAnalysisMessage[];
     },
     enabled: !!uuid,
   });

@@ -10,7 +10,7 @@ import { env } from '#/config/env';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { VlmAnalysisResult } from '../components';
+import { VlmAnalysisChat, VlmAnalysisResult } from '../components';
 import { useVlmAnalysis } from '../hooks';
 import type { VlmAnalysisOutput } from '../types';
 
@@ -57,23 +57,28 @@ export default function VlmAnalysisDetailPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>{vlmAnalysis.prompt}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {/* Eski analizlerde yapılandırılmış çıktı yoktur, düz metin gösterilir */}
-                  {vlmAnalysis.output ? (
-                    <VlmAnalysisResult output={vlmAnalysis.output as VlmAnalysisOutput} />
-                  ) : (
-                    <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Model: {vlmAnalysis.model} ·{' '}
-                    {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
-                  </p>
-                </CardContent>
-              </Card>
+              <div className="flex flex-col gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{vlmAnalysis.prompt}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {/* Eski analizlerde yapılandırılmış çıktı yoktur, düz metin gösterilir */}
+                    {vlmAnalysis.output ? (
+                      <VlmAnalysisResult output={vlmAnalysis.output as VlmAnalysisOutput} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{vlmAnalysis.result}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Model: {vlmAnalysis.model} ·{' '}
+                      {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Fotoğraf hakkında sohbet */}
+                <VlmAnalysisChat uuid={vlmAnalysis.uuid} />
+              </div>
             </div>
           )}
         </div>

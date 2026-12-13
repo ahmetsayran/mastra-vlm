@@ -93,5 +93,14 @@ export const en: typeof tr = {
       title: 'Analysis Detail',
       back: 'Back',
     },
+    chat: {
+      title: 'Chat',
+      empty: 'Ask a question about this photo.',
+      placeholder: 'Type your question...',
+      send: 'Send',
+      thinking: 'Typing...',
+      listError: 'Chat messages could not be loaded',
+      sendError: 'Could not get an answer',
+    },
   },
 };
