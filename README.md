@@ -6,7 +6,17 @@ Bu rehber, hiç kodlama veya proje kurulumu tecrübesi olmayan kişiler için en
 
 OnlyJS boilerplate'i üzerine kurulmuş bir **fotoğraf analizi** uygulamasıdır. Bir fotoğraf yüklersiniz, isterseniz bir soru yazarsınız; [Mastra](https://mastra.ai) ile kurulan VLM (görsel-dil modeli) agent'ı fotoğrafı inceleyip cevap verir.
 
-- **Model:** [OpenRouter](https://openrouter.ai) üzerinden ücretsiz bir görsel-dil modeli
+**Neler yapabilirsiniz?**
+
+- **Fotoğraf analizi:** Fotoğrafın türü, özeti, içindeki nesneler, renkler ve yazılar çıkarılır; cevap yazıldıkça ekranda görünür.
+- **Sohbet:** Analizin detay sayfasında aynı fotoğraf hakkında soru sormaya devam edebilirsiniz. Sohbet geçmişi saklanır.
+- **Geçmişte arama:** "Daha önce zebra fotoğrafı yükledim mi?" gibi sorularda agent, eski analizleriniz arasında anlamca en yakın olanları bulur.
+- **Güvenlik kontrolleri:** Agent'ı kandırmaya çalışan mesajlar engellenir, cevaplardaki şifre ve anahtarlar gizlenir. Herkes yalnızca kendi analizlerini görür.
+
+**Teknik bilgiler:**
+
+- **Model:** [OpenRouter](https://openrouter.ai) üzerinden ücretsiz Meta Muse Ember 1.1 (`.env` dosyasındaki `VLM_MODEL` ile değiştirilebilir)
+- **Veritabanı:** PostgreSQL; benzerlik araması için `pgvector` eklentisi, sohbet geçmişi için Mastra Memory
 - **API:** `apps/api/src/modules/vlm-analyses` ve `apps/api/src/mastra`
 - **Web:** `apps/web/src/features/vlm-analyses` (sağ üst köşeden Türkçe / English seçilebilir)
 
@@ -22,9 +32,10 @@ Projeyi bilgisayarınızda çalıştırabilmeniz için ilk olarak şu programlar
    - **Windows kullanıyorsanız** PowerShell'i yönetici olarak açıp şunu yapıştırın:
      `powershell -c "irm bun.sh/install.ps1 | iex"`
    
-2. **PostgreSQL (Veritabanı)**: Verilerin kaydedileceği yer.
-   - Bilgisayarınıza [PostgreSQL](https://www.postgresql.org/download/) indirip kurun ("İleri, İleri" diyerek kurabilirsiniz).
-   - Kurulum sırasında sizden bir şifre isteyecektir. Bu şifreyi **`postgres`** olarak ayarlarsanız kurulumda hiçbir dosya değiştirmenize gerek kalmaz.
+2. **PostgreSQL + pgvector (Veritabanı)**: Verilerin kaydedileceği yer. Proje, PostgreSQL'in `pgvector` eklentisine ihtiyaç duyar.
+   - **En kolay yol:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurup açın, sonra terminale şunu yapıştırın. Eklenti hazır gelir, hiçbir dosya değiştirmenize gerek kalmaz:
+     `docker run -d --name mastra-vlm-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=onlyjs -p 5432:5432 -v mastra-vlm-db:/var/lib/postgresql pgvector/pgvector:pg18`
+   - **PostgreSQL'i kendiniz kurduysanız:** [pgvector kurulum adımlarını](https://github.com/pgvector/pgvector#installation) da uygulayın. Kullanıcı şifresini **`postgres`** yaparsanız ayar dosyasını değiştirmeniz gerekmez.
 
 3. **Git**: Kod klasörünü bilgisayara indirebilmek için.
    - [git-scm.com](https://git-scm.com) adresinden indirip kolayca kurabilirsiniz.
@@ -36,7 +47,10 @@ Projeyi bilgisayarınızda çalıştırabilmeniz için ilk olarak şu programlar
 ## 📦 2. Adım Adım Kurulum
 
 ### Adım 1: Projeyi Bilgisayarınıza İndirin
-cd <projenin-klasor-ismi>
+```bash
+git clone https://github.com/ahmetsayran/mastra-vlm.git
+cd mastra-vlm
+```
 
 ### Adım 2: Gerekli Paketleri Yükleyin
 Projemizin çalışması için internetteki bazı paketlere ihtiyacı var. Bunları tek bir komutla çekiyoruz:
@@ -90,6 +104,7 @@ Ekranda birkaç yazı belirecek ve yeşil yazılar göreceksiniz.
 - (Eğer her şey tamamsa karşınıza giriş ekranı çıkacaktır.)
 - **Giriş Yapmak İçin:** Seed adımının oluşturduğu varsayılan yönetici hesabını kullanın. E-posta ve şifresi `apps/api/src/seeders/system-initialization.seeder.ts` dosyasında yazar.
 - **Fotoğraf Analizi:** Giriş yaptıktan sonra soldaki menüden **Fotoğraf Analizi**'ne tıklayın, **Yeni Analiz** ile bir fotoğraf (JPEG, PNG, WEBP, GIF; en fazla 10MB) yükleyin.
+- **Sohbet:** Listeden bir analize tıklayın; detay sayfasındaki **Sohbet** kutusundan fotoğraf hakkında soru sorun.
 - **Mastra Studio (isteğe bağlı):** Ajanı tek başına denemek için `cd apps/api && bun run mastra:dev` çalıştırın ve `http://localhost:4111` adresine gidin.
 
 ---
@@ -120,6 +135,13 @@ bun install
 ### 💡 "Database Connection" (Veritabanı Bağlantı) Hatası
 - PostgreSQL veritabanını kurduğunuzdan ve arka planda açık olduğundan emin olun.
 - Şifrenizi kurulumda `postgres` yapmadıysanız, `config/apps/api/.env` dosyasına girip oradaki `postgresql://postgres:postgres@localhost...` yazan kısımdaki ikinci `postgres`'i koyduğunuz kendi şifrenizle değiştirin.
+
+### 💡 'extension "vector" is not available' Hatası
+PostgreSQL'inizde `pgvector` eklentisi kurulu değildir. 1. bölümdeki PostgreSQL + pgvector adımını uygulayıp Adım 4'ü tekrar çalıştırın.
+
+### 💡 Fotoğraf analizi çalışmıyor / "istek sınırı doldu" uyarısı
+- `config/apps/api/.env` dosyasındaki `OPENROUTER_API_KEY` satırını doldurduğunuzdan emin olun ve projeyi yeniden başlatın.
+- OpenRouter'ın ücretsiz modellerinde günlük istek sınırı vardır. Sınır dolduysa ertesi gün tekrar deneyin.
 
 ### 💡 "Port 5173 / 3000 is already in use" (Port dolu) Hatası
 Arka planda projeyi zaten çalıştırmışsınız veya başka bir program bu kanalları kullanıyor olabilir. Terminal'i tamamen kapatıp yeni bir terminal açarak tekrar deneyin.
