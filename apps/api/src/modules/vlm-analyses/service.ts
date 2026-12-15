@@ -165,7 +165,7 @@ export abstract class VlmAnalysesService {
             {
               role: 'user',
               content: [
-                { type: 'image', image, mimeType: file.type },
+                { type: 'image', image, mediaType: file.type },
                 { type: 'text', text: prompt },
               ],
             },
