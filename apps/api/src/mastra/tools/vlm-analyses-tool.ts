@@ -21,7 +21,12 @@ export const vlmAnalysesTool = createTool({
     ),
   }),
   execute: async ({ query }, { requestContext }) => {
-    const userId = requestContext.get('userId') as string;
+    const userId = requestContext.get('userId') as string | undefined;
+
+    // Kullanıcı belirtilmediyse (ör. Mastra Studio) hiçbir analiz getirilmez
+    if (!userId) {
+      return { analyses: [] };
+    }
 
     // Vektör araması: sorgu vektöre çevrilir, özeti en yakın 5 analiz getirilir
     if (query) {
