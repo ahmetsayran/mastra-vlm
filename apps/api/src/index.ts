@@ -49,6 +49,8 @@ const app = new Elysia({
 app.listen({
   hostname: process.env.HOSTNAME || 'localhost',
   port: process.env.PORT ? parseInt(process.env.PORT) : 3000,
+  // Tüm analizlerin özeti ilk metni geç ürettiği için varsayılan 30 saniye yetmez
+  idleTimeout: 120,
 });
 
 if (process.env.NODE_ENV === 'development') {

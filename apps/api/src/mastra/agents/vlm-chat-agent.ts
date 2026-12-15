@@ -2,13 +2,14 @@ import { Agent } from '@mastra/core/agent';
 import { Memory } from '@mastra/memory';
 import { vlmInputProcessors, vlmOutputProcessors } from '../processors/vlm-processors';
 import { vlmAnalysesTool } from '../tools/vlm-analyses-tool';
+import { vlmSummaryWorkflow } from '../workflows/vlm-summary-workflow';
 
 const INSTRUCTIONS =
   'Sen bir görsel-dil asistanısın. Kullanıcıyla daha önce analiz edilmiş bir görsel hakkında sohbet ediyorsun; görsel ve analizi sana bağlam olarak verilir. Soruları görseldeki bilgilere ve önceki mesajlara dayanarak kısa ve net yanıtla. Görselde olmayan bilgileri uydurma. Düz metin yaz, markdown kullanma.';
 
 // Araç çağırma: diğer görsellerin analizleri yalnızca kullanıcı sorduğunda getirilir
 const TOOL_INSTRUCTIONS =
-  'Kullanıcı daha önce yüklediği diğer görsellerle ilgili bir şey sorarsa vlmAnalysesTool aracını çağır ve cevabı aracın sonucuna dayanarak yaz; aracı çağıracağını söyleyen bir cevap yazma. Kullanıcı diğer görsellerini sormadıysa aracı çağırma.';
+  'Kullanıcı daha önce yüklediği diğer görsellerle ilgili bir şey sorarsa vlmAnalysesTool aracını çağır ve cevabı aracın sonucuna dayanarak yaz; bütün görsellerinin genel özetini isterse bunun yerine workflow-vlmSummaryWorkflow aracını çağır. Aracı çağıracağını söyleyen bir cevap yazma. Kullanıcı diğer görsellerini sormadıysa araç çağırma.';
 
 // Yanıt dili isteğin requestContext'indeki "language" değerine göre seçilir
 const LANGUAGE_INSTRUCTIONS = {
@@ -24,6 +25,8 @@ export const vlmChatAgent = new Agent({
   // OpenRouter modeli: OPENROUTER_API_KEY ve VLM_MODEL .env'den okunur
   model: process.env.VLM_MODEL || 'openrouter/meta/muse-ember-1.1:free',
   tools: { vlmAnalysesTool },
+  // Workflow, agent'a "workflow-vlmSummaryWorkflow" adlı araç olarak verilir
+  workflows: { vlmSummaryWorkflow },
   // Sohbet hafızası: mesajlar Mastra storage'da saklanır, son 20 mesaj modele bağlam olarak gönderilir
   memory: new Memory({
     options: {
