@@ -17,6 +17,7 @@ export const vlmAnalysesTool = createTool({
         createdAt: z.string(),
         category: z.string().nullable(),
         summary: z.string(),
+        content: z.string().optional().describe('Analizin aramayla en çok eşleşen bölümü'),
       }),
     ),
   }),
@@ -28,20 +29,27 @@ export const vlmAnalysesTool = createTool({
       return { analyses: [] };
     }
 
-    // Vektör araması: sorgu vektöre çevrilir, özeti en yakın 5 analiz getirilir
+    // Vektör araması: sorgu vektöre çevrilir, en yakın parçası bulunan 5 analiz getirilir
     if (query) {
       const { embeddings } = await vlmEmbedder.doEmbed({ values: [query] });
 
       const vlmAnalyses = await prisma.$queryRaw<
-        { createdAt: Date; category: string | null; summary: string }[]
+        { createdAt: Date; category: string | null; summary: string; content: string }[]
       >`
-        SELECT
-          "created_at" AS "createdAt",
-          "output"->>'category' AS "category",
-          COALESCE(NULLIF("output"->>'summary', ''), "result") AS "summary"
-        FROM "vlm_analyses"
-        WHERE "created_by_id" = ${userId} AND "deleted_at" IS NULL AND "embedding" IS NOT NULL
-        ORDER BY "embedding" <=> ${JSON.stringify(embeddings[0])}::vector
+        SELECT "createdAt", "category", "summary", "content"
+        FROM (
+          SELECT DISTINCT ON ("vlm_analyses"."id")
+            "vlm_analyses"."created_at" AS "createdAt",
+            "output"->>'category' AS "category",
+            COALESCE(NULLIF("output"->>'summary', ''), "result") AS "summary",
+            "vlm_analysis_chunks"."content",
+            "vlm_analysis_chunks"."embedding" <=> ${JSON.stringify(embeddings[0])}::vector AS "distance"
+          FROM "vlm_analyses"
+          JOIN "vlm_analysis_chunks" ON "vlm_analysis_id" = "vlm_analyses"."id"
+          WHERE "created_by_id" = ${userId} AND "deleted_at" IS NULL
+          ORDER BY "vlm_analyses"."id", "distance"
+        ) AS "nearest"
+        ORDER BY "distance"
         LIMIT 5
       `;
 

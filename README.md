@@ -10,7 +10,7 @@ OnlyJS boilerplate'i üzerine kurulmuş bir **fotoğraf analizi** uygulamasıdı
 
 - **Fotoğraf analizi:** Fotoğrafın türü, özeti, içindeki nesneler, renkler ve yazılar çıkarılır; cevap yazıldıkça ekranda görünür.
 - **Sohbet:** Analizin detay sayfasında aynı fotoğraf hakkında soru sormaya devam edebilirsiniz. Sohbet geçmişi saklanır.
-- **Geçmişte arama:** "Daha önce zebra fotoğrafı yükledim mi?" gibi sorularda agent, eski analizleriniz arasında anlamca en yakın olanları bulur.
+- **Geçmişte arama:** "Daha önce zebra fotoğrafı yükledim mi?" gibi sorularda agent, eski analizleriniz arasında anlamca en yakın olanları bulur. Özetler ve fotoğraftaki yazılar parçalara bölünerek (chunking) aranır.
 - **Güvenlik kontrolleri:** Agent'ı kandırmaya çalışan mesajlar engellenir, cevaplardaki şifre ve anahtarlar gizlenir. Herkes yalnızca kendi analizlerini ve sohbetlerini görür. Yüklenen fotoğraflar boilerplate'in dosya klasöründe rastgele adlarla saklanır; adresini bilen herkes açabilir.
 
 **Teknik bilgiler:**

@@ -708,13 +708,11 @@ model VlmAnalysis {
   uuid String @unique @default(uuid())
 
   /// @prismabox.options{minLength:1,maxLength:2000}
-  prompt    String                       @db.Text
-  result    String                       @db.Text
+  prompt String @db.Text
+  result String @db.Text
   /// Analizin yapılandırılmış (JSON) çıktısı
-  output    Json?
-  model     String                       @db.VarChar(255)
-  /// Analiz özetinin vektörü (benzerlik araması için)
-  embedding Unsupported("vector(2048)")?
+  output Json?
+  model  String @db.VarChar(255)
 
   imageAsset   FileLibraryAsset @relation("VlmAnalysisToFileLibraryAsset", fields: [imageAssetId], references: [id], onDelete: Cascade)
   /// @prismabox.hide
@@ -729,8 +727,31 @@ model VlmAnalysis {
   /// @prismabox.input.hide
   deletedAt DateTime? @map("deleted_at")
 
+  chunks VlmAnalysisChunk[] @relation("VlmAnalysisChunkToVlmAnalysis")
+
   @@index([createdById])
   @@index([imageAssetId])
   @@index([deletedAt])
   @@map("vlm_analyses")
+}
+
+// VlmAnalysisChunk - Analiz metninin (özet ve görseldeki yazı) benzerlik araması için bölünmüş parçası
+model VlmAnalysisChunk {
+  /// @prismabox.hide
+  id Int @id @default(autoincrement())
+
+  vlmAnalysis   VlmAnalysis @relation("VlmAnalysisChunkToVlmAnalysis", fields: [vlmAnalysisId], references: [id], onDelete: Cascade)
+  /// @prismabox.hide
+  vlmAnalysisId Int         @map("vlm_analysis_id")
+
+  /// Parçanın analiz metnindeki sırası
+  position  Int
+  content   String                      @db.Text
+  /// Parçanın vektörü
+  embedding Unsupported("vector(2048)")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([vlmAnalysisId, position])
+  @@map("vlm_analysis_chunks")
 }

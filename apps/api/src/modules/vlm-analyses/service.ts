@@ -1,5 +1,6 @@
 import { MastraError } from '@mastra/core/error';
 import { RequestContext } from '@mastra/core/request-context';
+import { MDocument } from '@mastra/rag';
 import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library';
@@ -25,6 +26,9 @@ import type {
 
 // Model bozuk JSON yazarsa analiz en fazla bu kadar denenir
 const MAX_ANALYSIS_ATTEMPTS = 2;
+
+// Analiz metni, uzun yazılarda da isabetli arama için üst üste binen parçalara bölünür (karakter)
+const CHUNK_OPTIONS = { strategy: 'recursive', maxSize: 500, overlap: 50 } as const;
 
 const DEFAULT_PROMPTS = {
   tr: 'Bu fotoğrafı detaylı şekilde analiz et.',
@@ -246,7 +250,7 @@ export abstract class VlmAnalysesService {
 
             controller.close();
 
-            // Yeni analizin özeti arka planda vektöre çevrilir
+            // Yeni analiz arka planda parçalara bölünüp vektöre çevrilir
             VlmAnalysesService.embedMissing().catch((error) =>
               console.error('Error in VlmAnalysesService.embedMissing:', error),
             );
@@ -377,20 +381,28 @@ export abstract class VlmAnalysesService {
     }
   }
 
-  // Özeti vektöre çevrilmemiş analizleri 50'şerlik gruplarla vektöre çevirir
+  // Parçaları oluşturulmamış analizleri 50'şerlik gruplarla parçalara böler ve vektöre çevirir
   static async embedMissing() {
     let count = 0;
 
     while (true) {
-      // Eski analizlerde yapılandırılmış çıktı yoktur, düz metin sonuç kullanılır; boş metinler atlanır
+      // Özet ve görseldeki yazı birlikte aranır; eski analizlerde yapılandırılmış çıktı yoktur, düz metin sonuç kullanılır
       const vlmAnalyses = await prisma.$queryRaw<{ id: number; text: string }[]>`
         SELECT "id", "text"
         FROM (
-          SELECT "id", COALESCE(NULLIF("output"->>'summary', ''), "result") AS "text"
+          SELECT
+            "id",
+            CONCAT_WS(
+              E'\\n\\n',
+              COALESCE(NULLIF("output"->>'summary', ''), "result"),
+              NULLIF("output"->>'visibleText', '')
+            ) AS "text"
           FROM "vlm_analyses"
-          WHERE "embedding" IS NULL AND "deleted_at" IS NULL
+          WHERE "deleted_at" IS NULL AND NOT EXISTS (
+            SELECT 1 FROM "vlm_analysis_chunks" WHERE "vlm_analysis_id" = "vlm_analyses"."id"
+          )
         ) AS "pending"
-        WHERE "text" <> ''
+        WHERE "text" ~ '[^[:space:]]'
         ORDER BY "id"
         LIMIT 50
       `;
@@ -399,16 +411,36 @@ export abstract class VlmAnalysesService {
         return count;
       }
 
+      const chunks = (
+        await Promise.all(
+          vlmAnalyses.map(async (vlmAnalysis) => {
+            const documents = await MDocument.fromText(vlmAnalysis.text).chunk(CHUNK_OPTIONS);
+
+            return documents.map((document, position) => ({
+              vlmAnalysisId: vlmAnalysis.id,
+              position,
+              content: document.text,
+            }));
+          }),
+        )
+      ).flat();
+
       const { embeddings } = await vlmEmbedder.doEmbed({
-        values: vlmAnalyses.map((vlmAnalysis) => vlmAnalysis.text),
+        values: chunks.map((chunk) => chunk.content),
       });
 
+      // Aynı analiz aynı anda iki kez işlenirse parçalar tekrar kaydedilmez
       await prisma.$transaction(
-        vlmAnalyses.map(
-          (vlmAnalysis, index) => prisma.$executeRaw`
-            UPDATE "vlm_analyses"
-            SET "embedding" = ${JSON.stringify(embeddings[index])}::vector
-            WHERE "id" = ${vlmAnalysis.id}
+        chunks.map(
+          (chunk, index) => prisma.$executeRaw`
+            INSERT INTO "vlm_analysis_chunks" ("vlm_analysis_id", "position", "content", "embedding")
+            VALUES (
+              ${chunk.vlmAnalysisId},
+              ${chunk.position},
+              ${chunk.content},
+              ${JSON.stringify(embeddings[index])}::vector
+            )
+            ON CONFLICT ("vlm_analysis_id", "position") DO NOTHING
           `,
         ),
       );
