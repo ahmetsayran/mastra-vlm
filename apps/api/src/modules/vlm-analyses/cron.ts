@@ -1,8 +1,8 @@
 import { cron } from '@elysiajs/cron';
-import { Elysia, type AnyElysia } from 'elysia';
+import { Elysia } from 'elysia';
 import { VlmAnalysesService } from './service';
 
-export const vlmAnalysesCron: AnyElysia = new Elysia().use(
+export const vlmAnalysesCron = new Elysia().use(
   cron({
     name: 'embed-vlm-analyses',
     pattern: '0 * * * *', // Her saat başı
