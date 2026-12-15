@@ -12,6 +12,7 @@ import { Textarea } from '#/components/ui/textarea';
 import { FileImage, ScanSearch, Upload, X } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import type { VlmAnalysisOutput } from '../types';
 import { VlmAnalysisResult } from './vlm-analysis-result';
 
@@ -50,12 +51,17 @@ export function VlmAnalysisUploadModal({
   const [isDragActive, setIsDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = useCallback((file: File) => {
-    if (ACCEPTED_FILE_TYPES.includes(file.type)) {
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-    }
-  }, []);
+  const handleFile = useCallback(
+    (file: File) => {
+      if (ACCEPTED_FILE_TYPES.includes(file.type)) {
+        setSelectedFile(file);
+        setPreviewUrl(URL.createObjectURL(file));
+      } else {
+        toast.error(t('vlmAnalyses.invalidFile'));
+      }
+    },
+    [t],
+  );
 
   const handleDragEnter = useCallback((e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
