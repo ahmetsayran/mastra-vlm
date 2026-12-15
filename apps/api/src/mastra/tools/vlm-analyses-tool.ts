@@ -66,8 +66,8 @@ export const vlmAnalysesTool = createTool({
         return {
           createdAt: vlmAnalysis.createdAt.toISOString(),
           category: output?.category ?? null,
-          // Eski analizlerde yapılandırılmış çıktı yoktur, düz metin sonuç kullanılır
-          summary: output?.summary ?? vlmAnalysis.result,
+          // Eski analizlerde yapılandırılmış çıktı yoktur veya özet boştur, düz metin sonuç kullanılır
+          summary: output?.summary || vlmAnalysis.result,
         };
       }),
     };
