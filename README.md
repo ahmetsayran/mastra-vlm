@@ -120,14 +120,12 @@ Projenin ana klasöründeyken terminalde şunları yazarak temizleyip baştan y�
 **Mac/Linux için:**
 ```bash
 rm -rf node_modules
-rm bun.lockb
 bun install
 ```
 
 **Windows (PowerShell) için:**
 ```bash
 Remove-Item -Recurse -Force node_modules
-Remove-Item -Force bun.lockb
 bun install
 ```
 *(Bu komutlar eski bozuk kurulumu silerek `bun install` ile en temiz haliyle tekrar yükler.)*
