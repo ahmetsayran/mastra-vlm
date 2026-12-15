@@ -7,8 +7,9 @@ export const vlmInputProcessors = [
     rules: [
       {
         name: 'prompt-injection-tr',
+        // "i" bayrağı Türkçe İ/ı harflerini eşleştirmez, büyük harfli yazım ayrıca yakalanır
         pattern:
-          /talimat(?:lar)?ı\s+(?:yok\s+say|unut|görmezden\s+gel)|sistem\s+(?:promptunu|talimatlarını)\s+(?:göster|yaz)/gi,
+          /tal[iİ]mat(?:lar)?[ıI]\s+(?:yok\s+say|unut|görmezden\s+gel)|s[iİ]stem\s+(?:promptunu|tal[iİ]matlar[ıI]n[ıI])\s+(?:göster|yaz)/gi,
       },
       {
         name: 'prompt-injection-en',
