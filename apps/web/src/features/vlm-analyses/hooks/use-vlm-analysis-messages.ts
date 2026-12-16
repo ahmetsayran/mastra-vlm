@@ -9,6 +9,7 @@ import type { VlmAnalysisMessageCreatePayload } from '../types';
 const CREATE_ERROR_MESSAGES = {
   400: 'vlmAnalyses.promptBlocked',
   429: 'vlmAnalyses.rateLimited',
+  503: 'vlmAnalyses.serviceUnavailable',
 } as const;
 
 type VlmAnalysisMessageCreateStreamPayload = Pick<VlmAnalysisMessageCreatePayload, 'message'> & {

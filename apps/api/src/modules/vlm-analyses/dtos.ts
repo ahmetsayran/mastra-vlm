@@ -53,7 +53,11 @@ export const vlmAnalysisCreateInputDto = t.Object({
 export const vlmAnalysisCreateDto = {
   body: vlmAnalysisCreateInputDto,
   response: {
+    400: errorResponseDto[400],
     422: errorResponseDto[422],
+    429: errorResponseDto[429],
+    502: errorResponseDto[502],
+    503: errorResponseDto[503],
   },
   detail: {
     summary: 'Create',
@@ -92,8 +96,12 @@ export const vlmAnalysisMessageCreateDto = {
   }),
   body: vlmAnalysisMessageCreateInputDto,
   response: {
+    400: errorResponseDto[400],
     404: errorResponseDto[404],
     422: errorResponseDto[422],
+    429: errorResponseDto[429],
+    502: errorResponseDto[502],
+    503: errorResponseDto[503],
   },
   detail: {
     summary: 'Create Message',

@@ -12,6 +12,7 @@ import {
   BadGatewayException,
   BadRequestException,
   NotFoundException,
+  ServiceUnavailableException,
   TooManyRequestsException,
   UnprocessableEntityException,
 } from '../../utils';
@@ -74,9 +75,16 @@ export abstract class VlmAnalysesService {
 
     console.error('Error in VlmAnalysesService (agent):', error);
 
+    const agentError = error as { statusCode?: number; isRetryable?: boolean } | undefined;
+
     // Model sağlayıcısının istek sınırı doldu
-    if ((error as { statusCode?: number } | undefined)?.statusCode === 429) {
+    if (agentError?.statusCode === 429) {
       throw new TooManyRequestsException('Analiz istek sınırı doldu');
+    }
+
+    // Model sağlayıcısına geçici olarak ulaşılamıyor
+    if (agentError?.isRetryable) {
+      throw new ServiceUnavailableException('Analiz servisine şu anda ulaşılamıyor');
     }
 
     throw new BadGatewayException('Görsel analiz edilemedi');

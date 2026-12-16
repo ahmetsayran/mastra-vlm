@@ -13,6 +13,7 @@ const CREATE_ERROR_MESSAGES = {
   400: 'vlmAnalyses.promptBlocked',
   422: 'vlmAnalyses.invalidFile',
   429: 'vlmAnalyses.rateLimited',
+  503: 'vlmAnalyses.serviceUnavailable',
 } as const;
 
 type VlmAnalysisCreateStreamPayload = Pick<VlmAnalysisCreatePayload, 'file' | 'prompt'> & {
