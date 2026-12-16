@@ -2,7 +2,7 @@ import { Button } from '#/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card';
 import { Input } from '#/components/ui/input';
 import { cn } from '#/lib/utils';
-import { IconSend } from '@tabler/icons-react';
+import { IconRefresh, IconSend } from '@tabler/icons-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVlmAnalysisMessages } from '../hooks';
@@ -34,7 +34,8 @@ export function VlmAnalysisChat({ uuid }: VlmAnalysisChatProps) {
   const [streamText, setStreamText] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { messages, isLoading, sendMessageAsync, isSending } = useVlmAnalysisMessages(uuid);
+  const { messages, isLoading, sendMessageAsync, isSending, canRetry } =
+    useVlmAnalysisMessages(uuid);
 
   // Yeni mesaj gelince sohbetin sonuna kaydırılır
   useEffect(() => {
@@ -93,10 +94,17 @@ export function VlmAnalysisChat({ uuid }: VlmAnalysisChatProps) {
             onChange={(e) => setMessage(e.target.value)}
             disabled={isSending}
           />
-          <Button type="submit" size="icon" disabled={!message.trim() || isSending}>
-            <IconSend size={18} />
-            <span className="sr-only">{t('vlmAnalyses.chat.send')}</span>
-          </Button>
+          {canRetry ? (
+            <Button type="submit" disabled={!message.trim()}>
+              <IconRefresh size={18} />
+              {t('vlmAnalyses.retry')}
+            </Button>
+          ) : (
+            <Button type="submit" size="icon" disabled={!message.trim() || isSending}>
+              <IconSend size={18} />
+              <span className="sr-only">{t('vlmAnalyses.chat.send')}</span>
+            </Button>
+          )}
         </form>
       </CardContent>
     </Card>

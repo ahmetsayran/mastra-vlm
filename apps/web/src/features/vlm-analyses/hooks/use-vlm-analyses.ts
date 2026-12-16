@@ -16,6 +16,9 @@ const CREATE_ERROR_MESSAGES = {
   503: 'vlmAnalyses.serviceUnavailable',
 } as const;
 
+// Aynı istekle tekrar denemenin işe yaramayacağı durum kodları (engellenen soru, geçersiz dosya)
+const NON_RETRYABLE_STATUSES = [400, 422];
+
 type VlmAnalysisCreateStreamPayload = Pick<VlmAnalysisCreatePayload, 'file' | 'prompt'> & {
   onResult: (output: Partial<VlmAnalysisOutput>) => void;
 };
@@ -60,12 +63,11 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
       });
 
       if (!response.ok || !response.body) {
-        throw new Error(
-          i18n.t(
-            CREATE_ERROR_MESSAGES[response.status as keyof typeof CREATE_ERROR_MESSAGES] ??
-              'vlmAnalyses.createError',
-          ),
+        const message = i18n.t(
+          CREATE_ERROR_MESSAGES[response.status as keyof typeof CREATE_ERROR_MESSAGES] ??
+            'vlmAnalyses.createError',
         );
+        throw Object.assign(new Error(message), { status: response.status });
       }
 
       // Her satır o ana kadar oluşmuş kısmi JSON nesnesidir (NDJSON); en sonuncusu gösterilir
@@ -99,6 +101,11 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
     },
   });
 
+  // Geçici hatalarda aynı istek "Tekrar Dene" ile yeniden gönderilebilir
+  const createStatus = (createMutation.error as { status?: number } | null)?.status;
+  const canRetry =
+    createMutation.isError && !(createStatus && NON_RETRYABLE_STATUSES.includes(createStatus));
+
   return {
     // State
     vlmAnalyses: vlmAnalysesResponse?.data,
@@ -108,10 +115,12 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
 
     // Actions
     createVlmAnalysisAsync: createMutation.mutateAsync,
+    resetCreate: createMutation.reset,
     refetch,
 
     // Mutation states
     isCreating: createMutation.isPending,
     createError: createMutation.error,
+    canRetry,
   };
 }

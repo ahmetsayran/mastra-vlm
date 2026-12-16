@@ -9,7 +9,7 @@ import {
 } from '#/components/ui/dialog';
 import { Label } from '#/components/ui/label';
 import { Textarea } from '#/components/ui/textarea';
-import { FileImage, ScanSearch, Upload, X } from 'lucide-react';
+import { FileImage, RotateCw, ScanSearch, Upload, X } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -21,6 +21,7 @@ interface VlmAnalysisUploadModalProps {
   onOpenChange: (open: boolean) => void;
   onUpload: (file: File, prompt: string | undefined) => Promise<void>;
   isUploading?: boolean;
+  canRetry?: boolean;
   streamOutput?: Partial<VlmAnalysisOutput>;
   onRevealEnd?: () => void;
 }
@@ -41,6 +42,7 @@ export function VlmAnalysisUploadModal({
   onOpenChange,
   onUpload,
   isUploading = false,
+  canRetry = false,
   streamOutput,
   onRevealEnd,
 }: VlmAnalysisUploadModalProps) {
@@ -260,6 +262,11 @@ export function VlmAnalysisUploadModal({
               <>
                 <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-background border-t-transparent" />
                 {t('vlmAnalyses.upload.analyzing')}
+              </>
+            ) : canRetry ? (
+              <>
+                <RotateCw className="w-4 h-4 mr-2" />
+                {t('vlmAnalyses.retry')}
               </>
             ) : (
               <>

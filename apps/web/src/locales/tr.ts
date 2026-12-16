@@ -42,6 +42,7 @@ export const tr = {
     promptBlocked: 'Sorunuz güvenlik filtresine takıldı. Lütfen farklı bir soru yazın.',
     rateLimited: 'Analiz istek sınırı doldu. Lütfen daha sonra tekrar deneyin.',
     serviceUnavailable: 'Analiz servisine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.',
+    retry: 'Tekrar Dene',
     columns: {
       image: 'Görsel',
       prompt: 'Soru',

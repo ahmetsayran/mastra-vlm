@@ -45,6 +45,7 @@ export const en: typeof tr = {
       'Your question was blocked by the safety filter. Please write a different question.',
     rateLimited: 'The analysis request limit has been reached. Please try again later.',
     serviceUnavailable: 'The analysis service is unavailable right now. Please try again shortly.',
+    retry: 'Try Again',
     columns: {
       image: 'Image',
       prompt: 'Question',

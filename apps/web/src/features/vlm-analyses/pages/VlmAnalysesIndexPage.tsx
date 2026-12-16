@@ -32,7 +32,15 @@ export default function VlmAnalysesIndexPage() {
   const [createdUuid, setCreatedUuid] = useState<string>();
 
   // Fetch VLM analyses
-  const { vlmAnalyses, meta, isLoading, createVlmAnalysisAsync, isCreating } = useVlmAnalyses({
+  const {
+    vlmAnalyses,
+    meta,
+    isLoading,
+    createVlmAnalysisAsync,
+    resetCreate,
+    isCreating,
+    canRetry,
+  } = useVlmAnalyses({
     page: pagination.pageIndex + 1,
     perPage: pagination.pageSize,
   });
@@ -68,6 +76,7 @@ export default function VlmAnalysesIndexPage() {
     if (!open) {
       setStreamOutput(undefined);
       setCreatedUuid(undefined);
+      resetCreate();
     }
   };
 
@@ -137,6 +146,7 @@ export default function VlmAnalysesIndexPage() {
             onOpenChange={handleUploadModalOpenChange}
             onUpload={handleUpload}
             isUploading={isCreating || Boolean(createdUuid)}
+            canRetry={canRetry}
             streamOutput={streamOutput}
             onRevealEnd={handleRevealEnd}
           />

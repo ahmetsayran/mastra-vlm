@@ -12,6 +12,9 @@ const CREATE_ERROR_MESSAGES = {
   503: 'vlmAnalyses.serviceUnavailable',
 } as const;
 
+// Aynı istekle tekrar denemenin işe yaramayacağı durum kodları (engellenen soru, geçersiz dosya)
+const NON_RETRYABLE_STATUSES = [400, 422];
+
 type VlmAnalysisMessageCreateStreamPayload = Pick<VlmAnalysisMessageCreatePayload, 'message'> & {
   onText: (text: string) => void;
 };
@@ -51,12 +54,11 @@ export function useVlmAnalysisMessages(uuid: string) {
       });
 
       if (!response.ok || !response.body) {
-        throw new Error(
-          i18n.t(
-            CREATE_ERROR_MESSAGES[response.status as keyof typeof CREATE_ERROR_MESSAGES] ??
-              'vlmAnalyses.chat.sendError',
-          ),
+        const message = i18n.t(
+          CREATE_ERROR_MESSAGES[response.status as keyof typeof CREATE_ERROR_MESSAGES] ??
+            'vlmAnalyses.chat.sendError',
         );
+        throw Object.assign(new Error(message), { status: response.status });
       }
 
       // Cevap metni parça parça gelir; o ana kadar gelen metnin tamamı gösterilir
@@ -83,6 +85,11 @@ export function useVlmAnalysisMessages(uuid: string) {
     },
   });
 
+  // Geçici hatalarda aynı istek "Tekrar Dene" ile yeniden gönderilebilir
+  const createStatus = (createMutation.error as { status?: number } | null)?.status;
+  const canRetry =
+    createMutation.isError && !(createStatus && NON_RETRYABLE_STATUSES.includes(createStatus));
+
   return {
     // State
     messages,
@@ -95,5 +102,6 @@ export function useVlmAnalysisMessages(uuid: string) {
 
     // Mutation states
     isSending: createMutation.isPending,
+    canRetry,
   };
 }
