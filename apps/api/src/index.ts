@@ -50,7 +50,7 @@ app.listen({
   hostname: process.env.HOSTNAME || 'localhost',
   port: process.env.PORT ? parseInt(process.env.PORT) : 3000,
   // Tüm analizlerin özeti ilk metni geç ürettiği için varsayılan 30 saniye yetmez
-  idleTimeout: 120,
+  idleTimeout: 240,
 });
 
 if (process.env.NODE_ENV === 'development') {
