@@ -16,6 +16,6 @@ export const vlmSummaryAgent = new Agent({
   instructions: ({ requestContext }) =>
     `${INSTRUCTIONS} ${requestContext.get('language') === 'en' ? LANGUAGE_INSTRUCTIONS.en : LANGUAGE_INSTRUCTIONS.tr}`,
   // OpenRouter modeli: OPENROUTER_API_KEY ve VLM_MODEL .env'den okunur
-  model: process.env.VLM_MODEL || 'openrouter/meta/muse-ember-1.1:free',
+  model: process.env.VLM_MODEL || 'openrouter/nvidia/nemotron-3.5-super-vl:free',
   outputProcessors: vlmOutputProcessors,
 });

@@ -23,7 +23,7 @@ export const vlmChatAgent = new Agent({
   instructions: ({ requestContext }) =>
     `${INSTRUCTIONS} ${TOOL_INSTRUCTIONS} ${requestContext.get('language') === 'en' ? LANGUAGE_INSTRUCTIONS.en : LANGUAGE_INSTRUCTIONS.tr}`,
   // OpenRouter modeli: OPENROUTER_API_KEY ve VLM_MODEL .env'den okunur
-  model: process.env.VLM_MODEL || 'openrouter/meta/muse-ember-1.1:free',
+  model: process.env.VLM_MODEL || 'openrouter/nvidia/nemotron-3.5-super-vl:free',
   tools: { vlmAnalysesTool },
   // Workflow, agent'a "workflow-vlmSummaryWorkflow" adlı araç olarak verilir
   workflows: { vlmSummaryWorkflow },

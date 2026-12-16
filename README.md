@@ -16,7 +16,7 @@ OnlyJS boilerplate'i üzerine kurulmuş bir **fotoğraf analizi** uygulamasıdı
 
 **Teknik bilgiler:**
 
-- **Model:** [OpenRouter](https://openrouter.ai) üzerinden ücretsiz Meta Muse Ember 1.1 (`.env` dosyasındaki `VLM_MODEL` ile değiştirilebilir)
+- **Model:** [OpenRouter](https://openrouter.ai) üzerinden ücretsiz NVIDIA Nemotron 3.5 Super VL (`.env` dosyasındaki `VLM_MODEL` ile değiştirilebilir)
 - **Veritabanı:** PostgreSQL; benzerlik araması için `pgvector` eklentisi, sohbet geçmişi için Mastra Memory
 - **API:** `apps/api/src/modules/vlm-analyses` ve `apps/api/src/mastra`
 - **Web:** `apps/web/src/features/vlm-analyses` (sağ üst köşeden Türkçe / English seçilebilir)
@@ -141,6 +141,7 @@ PostgreSQL'inizde `pgvector` eklentisi kurulu değildir. 1. bölümdeki PostgreS
 ### 💡 Fotoğraf analizi çalışmıyor / "istek sınırı doldu" uyarısı
 - `config/apps/api/.env` dosyasındaki `OPENROUTER_API_KEY` satırını doldurduğunuzdan emin olun ve projeyi yeniden başlatın.
 - OpenRouter'ın ücretsiz modellerinde günlük istek sınırı vardır. Sınır dolduysa ertesi gün tekrar deneyin.
+- OpenRouter bir modelin ücretsiz sürümünü kaldırabilir. Bu durumda `VLM_MODEL` satırına [ücretsiz modellerden](https://openrouter.ai/models?max_price=0&input_modalities=image) görsel ve araç (tools) destekleyen birini yazın.
 
 ### 💡 "Port 5173 / 3000 is already in use" (Port dolu) Hatası
 Arka planda projeyi zaten çalıştırmışsınız veya başka bir program bu kanalları kullanıyor olabilir. Terminal'i tamamen kapatıp yeni bir terminal açarak tekrar deneyin.
