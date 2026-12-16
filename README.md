@@ -8,7 +8,7 @@ OnlyJS boilerplate'i üzerine kurulmuş bir **fotoğraf analizi** uygulamasıdı
 
 **Neler yapabilirsiniz?**
 
-- **Fotoğraf analizi:** Fotoğrafın türü, özeti, içindeki nesneler, renkler ve yazılar çıkarılır; cevap yazıldıkça ekranda görünür.
+- **Fotoğraf analizi:** Fotoğrafın türü, özeti, içindeki nesneler, renkler ve yazılar çıkarılır; cevap yazıldıkça ekranda görünür. Aynı fotoğraf aynı soruyla tekrar yüklenirse kayıtlı sonuç hemen gelir.
 - **Sohbet:** Analizin detay sayfasında aynı fotoğraf hakkında soru sormaya devam edebilirsiniz. Sohbet geçmişi saklanır.
 - **Geçmişte arama:** "Daha önce zebra fotoğrafı yükledim mi?" gibi sorularda agent, eski analizleriniz arasında anlamca en yakın olanları bulur. Özetler ve fotoğraftaki yazılar parçalara bölünerek (chunking) aranır.
 - **Genel özet:** Sohbette "Bütün fotoğraflarımı özetle" yazarsanız analizleriniz gruplar halinde özetlenir, sonra tek özette birleştirilir (map-reduce). Analiz sayısına göre yaklaşık bir dakika sürebilir.

@@ -4,7 +4,7 @@ import { MDocument } from '@mastra/rag';
 import prisma from '@onlyjs/db';
 import { FileLibraryAssetType } from '@onlyjs/db/client';
 import { PrismaClientKnownRequestError } from '@onlyjs/db/client/runtime/library';
-import { getStoragePath } from '../../core';
+import { getStoragePath, KVStoreService } from '../../core';
 import { mastra } from '../../mastra';
 import { vlmEmbedder } from '../../mastra/embedders/vlm-embedder';
 import { vlmAnalysisOutputSchema } from '../../mastra/schemas/vlm-analysis-output';
@@ -18,6 +18,7 @@ import {
 } from '../../utils';
 import { PaginationService } from '../../utils/pagination';
 import { FILE_LIBRARY_ASSET_TYPE_RULES, FileLibraryAssetsService } from '../file-library-assets';
+import { VLM_ANALYSIS_KV_NAMESPACE, VLM_ANALYSIS_KV_TTL } from './constants';
 import type {
   VlmAnalysisCreatePayload,
   VlmAnalysisIndexQuery,
@@ -90,6 +91,21 @@ export abstract class VlmAnalysesService {
     throw new BadGatewayException('Görsel analiz edilemedi');
   }
 
+  // Aynı kullanıcı, fotoğraf, soru, dil ve model için aynı anahtar üretilir
+  private static getCacheKey(
+    image: Uint8Array,
+    prompt: string | undefined,
+    language: string,
+    userId: string,
+  ) {
+    const hash = new Bun.CryptoHasher('sha256')
+      .update(image)
+      .update(JSON.stringify([prompt, language, process.env.VLM_MODEL]))
+      .digest('hex');
+
+    return `${userId}:${hash}`;
+  }
+
   static async index(query: VlmAnalysisIndexQuery, userId: string) {
     try {
       const { skip, perPage } = PaginationService.getPaginationParams(query);
@@ -148,6 +164,23 @@ export abstract class VlmAnalysesService {
         throw new UnprocessableEntityException('Dosya boyutu 10MB sınırını aşıyor');
       }
 
+      // Aynı fotoğraf aynı soruyla daha önce analiz edildiyse modele gitmeden kayıtlı sonuç döner
+      const image = new Uint8Array(await file.arrayBuffer());
+      const cacheKey = this.getCacheKey(image, data.prompt, language, userId);
+      const cachedUuid = await KVStoreService.get<string>(cacheKey, VLM_ANALYSIS_KV_NAMESPACE);
+      const cachedAnalysis =
+        cachedUuid &&
+        (await prisma.vlmAnalysis.findFirst({
+          where: { uuid: cachedUuid, createdById: userId, deletedAt: null },
+        }));
+
+      if (cachedAnalysis) {
+        return {
+          uuid: cachedAnalysis.uuid,
+          stream: new Blob([`${JSON.stringify(cachedAnalysis.output)}\n`]).stream(),
+        };
+      }
+
       // Görseli boilerplate'in dosya modülüyle kaydet
       const imageAsset = await FileLibraryAssetsService.store({
         file,
@@ -167,8 +200,6 @@ export abstract class VlmAnalysesService {
       const schema = data.prompt
         ? vlmAnalysisOutputSchema
         : vlmAnalysisOutputSchema.omit({ answer: true });
-
-      const image = new Uint8Array(await file.arrayBuffer());
 
       // Analizi başlatır ve ilk kısmi sonucu bekler; model hiç sonuç üretmeden biterse "done" döner
       const startAnalysis = async () => {
@@ -241,6 +272,7 @@ export abstract class VlmAnalysesService {
             // Soru yazılmadıysa answer alanı gelmez
             const object = (await output.object) as VlmAnalysisOutput;
             const response = await output.response;
+            const toolCalls = await output.toolCalls;
 
             // Akış bitince analiz kaydedilir
             await prisma.vlmAnalysis.create({
@@ -257,6 +289,16 @@ export abstract class VlmAnalysesService {
             });
 
             controller.close();
+
+            // Geçmiş analizlere bakılarak verilen cevap zamanla değişebileceği için önbelleğe alınmaz
+            if (toolCalls.length === 0) {
+              KVStoreService.set(cacheKey, uuid, {
+                namespace: VLM_ANALYSIS_KV_NAMESPACE,
+                ttl: VLM_ANALYSIS_KV_TTL,
+              }).catch((error) =>
+                console.error('Error in VlmAnalysesService.store (cache):', error),
+              );
+            }
 
             // Yeni analiz arka planda parçalara bölünüp vektöre çevrilir
             VlmAnalysesService.embedMissing().catch((error) =>

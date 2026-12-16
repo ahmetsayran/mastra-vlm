@@ -63,7 +63,7 @@ const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
           const response = ctx.response as Response;
           return response.headers.get(VLM_ANALYSIS_UUID_HEADER) ?? '';
         },
-        getDescription: () => 'Yeni görsel analizi oluşturuldu',
+        getDescription: () => 'Görsel analizi istendi',
       }),
     ),
   )
