@@ -12,7 +12,7 @@ const CREATE_ERROR_MESSAGES = {
   503: 'vlmAnalyses.serviceUnavailable',
 } as const;
 
-// Aynı istekle tekrar denemenin işe yaramayacağı durum kodları (engellenen soru, geçersiz dosya)
+// Aynı istekle tekrar denemenin işe yaramayacağı durum kodları (engellenen soru, geçersiz mesaj)
 const NON_RETRYABLE_STATUSES = [400, 422];
 
 type VlmAnalysisMessageCreateStreamPayload = Pick<VlmAnalysisMessageCreatePayload, 'message'> & {
