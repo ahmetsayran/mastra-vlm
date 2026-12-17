@@ -12,7 +12,7 @@ OnlyJS boilerplate'i üzerine kurulmuş bir **fotoğraf analizi** uygulamasıdı
 - **Sohbet:** Analizin detay sayfasında aynı fotoğraf hakkında soru sormaya devam edebilirsiniz. Sohbet geçmişi saklanır.
 - **Geçmişte arama:** "Daha önce zebra fotoğrafı yükledim mi?" gibi sorularda agent, eski analizleriniz arasında anlamca en yakın olanları bulur. Özetler ve fotoğraftaki yazılar parçalara bölünerek (chunking) aranır.
 - **Genel özet:** Sohbette "Bütün fotoğraflarımı özetle" yazarsanız analizleriniz gruplar halinde özetlenir, sonra tek özette birleştirilir (map-reduce). Analiz sayısına göre bir iki dakika sürebilir.
-- **Güvenlik kontrolleri:** Agent'ı kandırmaya çalışan mesajlar engellenir, cevaplardaki şifre ve anahtarlar gizlenir. Herkes yalnızca kendi analizlerini ve sohbetlerini görür. Yüklenen fotoğraflar boilerplate'in dosya klasöründe rastgele adlarla saklanır; adresini bilen herkes açabilir.
+- **Güvenlik kontrolleri:** Agent'ı kandırmaya çalışan mesajlar engellenir, cevaplardaki şifre ve anahtarlar gizlenir. Herkes yalnızca kendi analizlerini ve sohbetlerini görür. Yüklenen fotoğraflar boilerplate'in dosya klasöründe rastgele adlarla saklanır; adresini bilen herkes açabilir. Dosya kütüphanesi yetkisi olan kullanıcılar da bütün yüklenen fotoğrafları listeleyebilir.
 
 **Teknik bilgiler:**
 
