@@ -67,8 +67,8 @@ export abstract class VlmAnalysesService {
     );
   }
 
-  // Analiz hatası, arayüzün dile göre mesaj seçebilmesi için uygun HTTP durum koduna çevrilir
-  private static handleAgentError(error: unknown, blocked: boolean): never {
+  // Model hatası, arayüzün dile göre mesaj seçebilmesi için uygun HTTP durum koduna çevrilir
+  private static handleAgentError(error: unknown, blocked: boolean, message: string): never {
     // Giriş filtresi soruyu engelledi
     if (blocked) {
       throw new BadRequestException('Soru güvenlik filtresine takıldı');
@@ -80,15 +80,15 @@ export abstract class VlmAnalysesService {
 
     // Model sağlayıcısının istek sınırı doldu
     if (agentError?.statusCode === 429) {
-      throw new TooManyRequestsException('Analiz istek sınırı doldu');
+      throw new TooManyRequestsException('Model istek sınırı doldu');
     }
 
     // Model sağlayıcısına geçici olarak ulaşılamıyor
     if (agentError?.isRetryable) {
-      throw new ServiceUnavailableException('Analiz servisine şu anda ulaşılamıyor');
+      throw new ServiceUnavailableException('Model servisine şu anda ulaşılamıyor');
     }
 
-    throw new BadGatewayException('Görsel analiz edilemedi');
+    throw new BadGatewayException(message);
   }
 
   // Aynı kullanıcı, fotoğraf, soru, dil ve model için aynı anahtar üretilir
@@ -239,7 +239,11 @@ export abstract class VlmAnalysesService {
       // Analiz hiç sonuç üretmeden başarısız olduysa akış açılmadan HTTP hatası döner
       if (analysis.first.done) {
         await FileLibraryAssetsService.destroy(imageAsset.uuid);
-        this.handleAgentError(analysis.output.error, !!analysis.output.tripwire);
+        this.handleAgentError(
+          analysis.output.error,
+          !!analysis.output.tripwire,
+          'Görsel analiz edilemedi',
+        );
       }
 
       const encoder = new TextEncoder();
@@ -424,7 +428,7 @@ export abstract class VlmAnalysesService {
 
       if (first.done) {
         await this.deleteNewMessages(uuid, userId, previousIds);
-        this.handleAgentError(output.error, !!output.tripwire);
+        this.handleAgentError(output.error, !!output.tripwire, 'Cevap oluşturulamadı');
       }
 
       const encoder = new TextEncoder();
