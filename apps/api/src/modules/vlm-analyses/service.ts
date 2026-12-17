@@ -319,24 +319,43 @@ export abstract class VlmAnalysesService {
     }
   }
 
-  // Analizin sohbet mesajlarını getirir; sohbetin id'si analizin uuid'sidir
+  // Sohbetin hafızadaki bütün mesajlarını getirir; sohbetin id'si analizin uuid'sidir
+  private static async recallMessages(uuid: string, userId: string) {
+    const memory = await mastra.getAgent('vlmChatAgent').getMemory();
+    const thread = await memory?.getThreadById({ threadId: uuid });
+
+    if (!memory || !thread) {
+      return [];
+    }
+
+    const { messages } = await memory.recall({
+      threadId: uuid,
+      resourceId: userId,
+      perPage: false,
+    });
+
+    return messages;
+  }
+
+  // Cevap alınamadığında bu istekte hafızaya kaydedilen mesajlar silinir; tekrar denenen soru iki kez görünmez
+  private static async deleteNewMessages(uuid: string, userId: string, previousIds: Set<string>) {
+    const messageIds = (await this.recallMessages(uuid, userId))
+      .map((message) => message.id)
+      .filter((id) => !previousIds.has(id));
+
+    if (messageIds.length > 0) {
+      const memory = await mastra.getAgent('vlmChatAgent').getMemory();
+      await memory?.deleteMessages(messageIds);
+    }
+  }
+
+  // Analizin sohbet mesajlarını getirir
   static async messages(uuid: string, userId: string) {
     try {
       // Analiz kullanıcıya ait değilse 404 döner
       await this.show(uuid, userId);
 
-      const memory = await mastra.getAgent('vlmChatAgent').getMemory();
-      const thread = await memory?.getThreadById({ threadId: uuid });
-
-      if (!memory || !thread) {
-        return [];
-      }
-
-      const { messages } = await memory.recall({
-        threadId: uuid,
-        resourceId: userId,
-        perPage: false,
-      });
+      const messages = await this.recallMessages(uuid, userId);
 
       return messages.filter((message) => message.role === 'user' || message.role === 'assistant');
     } catch (error) {
@@ -358,6 +377,9 @@ export abstract class VlmAnalysesService {
       requestContext.set('userId', userId);
 
       const image = Bun.file(getStoragePath(vlmAnalysis.imageAsset.path));
+      const previousIds = new Set(
+        (await this.recallMessages(uuid, userId)).map((message) => message.id),
+      );
 
       // Görsel ve ilk analiz her soruda bağlam olarak verilir; hafızaya yalnızca soru ve cevap kaydedilir
       const output = await agent.stream(data.message, {
@@ -401,6 +423,7 @@ export abstract class VlmAnalysesService {
       const first = await chunks.next();
 
       if (first.done) {
+        await this.deleteNewMessages(uuid, userId, previousIds);
         this.handleAgentError(output.error, !!output.tripwire);
       }
 
@@ -420,6 +443,7 @@ export abstract class VlmAnalysesService {
             controller.close();
           } catch (error) {
             console.error('Error in VlmAnalysesService.storeMessage (agent):', error);
+            await VlmAnalysesService.deleteNewMessages(uuid, userId, previousIds);
             controller.error(new BadGatewayException('Cevap oluşturulamadı'));
           }
         },
