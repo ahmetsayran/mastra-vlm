@@ -33,10 +33,10 @@ Projeyi bilgisayarınızda çalıştırabilmeniz için ilk olarak şu programlar
    - **Windows kullanıyorsanız** PowerShell'i yönetici olarak açıp şunu yapıştırın:
      `powershell -c "irm bun.sh/install.ps1 | iex"`
    
-2. **PostgreSQL + pgvector (Veritabanı)**: Verilerin kaydedileceği yer. Proje, PostgreSQL'in `pgvector` eklentisine ihtiyaç duyar.
-   - **En kolay yol:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurup açın, sonra terminale şunu yapıştırın. Eklenti hazır gelir, hiçbir dosya değiştirmenize gerek kalmaz:
-     `docker run -d --name mastra-vlm-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=onlyjs -p 5432:5432 -v mastra-vlm-db:/var/lib/postgresql pgvector/pgvector:pg18`
-   - **PostgreSQL'i kendiniz kurduysanız:** [pgvector kurulum adımlarını](https://github.com/pgvector/pgvector#installation) da uygulayın. Kullanıcı şifresini **`postgres`** yaparsanız ayar dosyasını değiştirmeniz gerekmez.
+2. **PostgreSQL + pgvector (Veritabanı)**: Verilerin kaydedileceği yer.
+   - Bilgisayarınıza [PostgreSQL](https://www.postgresql.org/download/) indirip kurun ("İleri, İleri" diyerek kurabilirsiniz).
+   - Kurulum sırasında sizden bir şifre isteyecektir. Bu şifreyi **`postgres`** olarak ayarlarsanız kurulumda hiçbir dosya değiştirmenize gerek kalmaz.
+   - Fotoğraf aramasında kullanılan `pgvector` eklentisini [kurulum adımlarına](https://github.com/pgvector/pgvector#installation) göre kurun.
 
 3. **Git**: Kod klasörünü bilgisayara indirebilmek için.
    - [git-scm.com](https://git-scm.com) adresinden indirip kolayca kurabilirsiniz.
