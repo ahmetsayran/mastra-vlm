@@ -48,7 +48,7 @@ export const swaggerTags: { name: string; description: string }[] = [
   { name: 'Region', description: 'Region endpoints' },
   { name: 'Subregion', description: 'Subregion endpoints' },
   { name: 'File Library Assets', description: 'File Library Assets endpoints' },
-  { name: 'VLM Analysis', description: 'VLM görsel analiz endpoints' },
+  { name: 'VLM Analysis', description: 'VLM Analysis endpoints' },
 ];
 
 export default app;
