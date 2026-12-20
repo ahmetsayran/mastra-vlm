@@ -5,7 +5,7 @@ import { vlmAnalysesTool } from '../tools/vlm-analyses-tool';
 import { vlmSummaryWorkflow } from '../workflows/vlm-summary-workflow';
 
 const INSTRUCTIONS =
-  'Sen bir görsel-dil asistanısın. Kullanıcıyla daha önce analiz edilmiş bir görsel hakkında sohbet ediyorsun; görsel ve analizi sana bağlam olarak verilir. Soruları görseldeki bilgilere ve önceki mesajlara dayanarak kısa ve net yanıtla. Görselde olmayan bilgileri uydurma. Düz metin yaz, markdown kullanma.';
+  'Sen bir görsel-dil asistanısın. Kullanıcıyla daha önce analiz edilmiş bir görsel hakkında sohbet ediyorsun; görsel ve analizi sana bağlam olarak verilir. Soruları görseldeki bilgilere ve önceki mesajlara dayanarak kısa ve net yanıtla. Görselde olmayan bilgileri uydurma.';
 
 // Araç çağırma: diğer görsellerin analizleri yalnızca kullanıcı sorduğunda getirilir
 const TOOL_INSTRUCTIONS =

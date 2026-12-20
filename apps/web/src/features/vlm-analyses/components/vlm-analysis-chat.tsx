@@ -5,6 +5,8 @@ import { cn } from '#/lib/utils';
 import { IconRefresh, IconSend } from '@tabler/icons-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useVlmAnalysisMessages } from '../hooks';
 
 interface VlmAnalysisChatProps {
@@ -15,13 +17,14 @@ function ChatBubble({ role, content }: { role: 'user' | 'assistant'; content: st
   return (
     <div
       className={cn(
-        'max-w-[85%] px-3 py-2 break-words whitespace-pre-wrap shadow-lg',
+        'max-w-[85%] px-3 py-2 break-words shadow-lg',
         role === 'user'
-          ? 'bg-primary/85 text-primary-foreground self-end rounded-[16px_16px_0_16px]'
-          : 'bg-secondary self-start rounded-[16px_16px_16px_0]',
+          ? 'bg-primary/85 text-primary-foreground self-end whitespace-pre-wrap rounded-[16px_16px_0_16px]'
+          : 'bg-secondary self-start space-y-2 rounded-[16px_16px_16px_0] [&_a]:underline [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm [&_ol]:list-decimal [&_ol]:pl-5 [&_table]:w-full [&_td]:border [&_td]:px-2 [&_th]:border [&_th]:px-2 [&_ul]:list-disc [&_ul]:pl-5',
       )}
     >
-      {content}
+      {/* Asistan cevapları markdown olarak gösterilir */}
+      {role === 'assistant' ? <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown> : content}
     </div>
   );
 }
