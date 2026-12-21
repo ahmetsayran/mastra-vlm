@@ -42,6 +42,8 @@ export const tr = {
     promptBlocked: 'Sorunuz güvenlik filtresine takıldı. Lütfen farklı bir soru yazın.',
     rateLimited: 'Analiz istek sınırı doldu. Lütfen daha sonra tekrar deneyin.',
     serviceUnavailable: 'Analiz servisine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.',
+    deleteSuccess: 'Analiz silindi',
+    deleteError: 'Analiz silinemedi',
     retry: 'Tekrar Dene',
     columns: {
       image: 'Görsel',
@@ -51,6 +53,13 @@ export const tr = {
       actions: 'İşlemler',
       openMenu: 'Menüyü aç',
       view: 'Görüntüle',
+      delete: 'Sil',
+    },
+    delete: {
+      title: 'Analizi Sil',
+      description: 'Analiz, fotoğrafı ve sohbetiyle birlikte silinecek. Bu işlem geri alınamaz.',
+      confirm: 'Sil',
+      cancel: 'İptal',
     },
     upload: {
       description:

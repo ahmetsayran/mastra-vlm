@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '#/components/confirm-dialog';
 import { DataTable } from '#/components/data-table';
 import { LanguageSwitch } from '#/components/language-switch';
 import { Header } from '#/components/layout/header';
@@ -30,6 +31,8 @@ export default function VlmAnalysesIndexPage() {
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [streamOutput, setStreamOutput] = useState<Partial<VlmAnalysisOutput>>();
   const [createdUuid, setCreatedUuid] = useState<string>();
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [analysisToDelete, setAnalysisToDelete] = useState<VlmAnalysis | null>(null);
 
   // Fetch VLM analyses
   const {
@@ -38,7 +41,9 @@ export default function VlmAnalysesIndexPage() {
     isLoading,
     createVlmAnalysisAsync,
     resetCreate,
+    deleteVlmAnalysis,
     isCreating,
+    isDeleting,
     canRetry,
   } = useVlmAnalyses({
     page: pagination.pageIndex + 1,
@@ -52,6 +57,19 @@ export default function VlmAnalysesIndexPage() {
     },
     [navigate],
   );
+
+  const handleDeleteClick = useCallback((analysis: VlmAnalysis) => {
+    setAnalysisToDelete(analysis);
+    setDeleteDialogOpen(true);
+  }, []);
+
+  const handleConfirmDelete = () => {
+    if (analysisToDelete) {
+      deleteVlmAnalysis(analysisToDelete.uuid);
+      setDeleteDialogOpen(false);
+      setAnalysisToDelete(null);
+    }
+  };
 
   // CRUD operations
   const handleUpload = async (file: File, prompt: string | undefined) => {
@@ -85,8 +103,9 @@ export default function VlmAnalysesIndexPage() {
     () =>
       createVlmAnalysisColumns({
         onView: handleView,
+        onDelete: handleDeleteClick,
       }),
-    [handleView, t],
+    [handleView, handleDeleteClick, t],
   );
 
   return (
@@ -149,6 +168,18 @@ export default function VlmAnalysesIndexPage() {
             canRetry={canRetry}
             streamOutput={streamOutput}
             onRevealEnd={handleRevealEnd}
+          />
+
+          <ConfirmDialog
+            open={deleteDialogOpen}
+            onOpenChange={setDeleteDialogOpen}
+            title={t('vlmAnalyses.delete.title')}
+            desc={t('vlmAnalyses.delete.description')}
+            cancelBtnText={t('vlmAnalyses.delete.cancel')}
+            confirmText={t('vlmAnalyses.delete.confirm')}
+            destructive
+            handleConfirm={handleConfirmDelete}
+            isLoading={isDeleting}
           />
         </div>
       </PageContainer>

@@ -7,6 +7,7 @@ import { VLM_ANALYSIS_UUID_HEADER } from './constants';
 import { vlmAnalysesCron } from './cron';
 import {
   vlmAnalysisCreateDto,
+  vlmAnalysisDestroyDto,
   vlmAnalysisIndexDto,
   vlmAnalysisMessageCreateDto,
   vlmAnalysisMessageIndexDto,
@@ -64,6 +65,23 @@ const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
           return response.headers.get(VLM_ANALYSIS_UUID_HEADER) ?? '';
         },
         getDescription: () => 'Görsel analizi istendi',
+      }),
+    ),
+  )
+  .delete(
+    '/:uuid',
+    async ({ params, user }) => {
+      await VlmAnalysesService.destroy(params.uuid, user.id);
+      return { message: 'Analiz başarıyla silindi' };
+    },
+    dtoWithMiddlewares(
+      vlmAnalysisDestroyDto,
+      withPermission(PERMISSIONS.VLM.USE),
+      withAuditLog({
+        actionType: AuditLogAction.DELETE,
+        entityType: AuditLogEntity.VLM_ANALYSIS,
+        getEntityUuid: ({ params }) => params.uuid!,
+        getDescription: () => 'Görsel analizi silindi',
       }),
     ),
   )

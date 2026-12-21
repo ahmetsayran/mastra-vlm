@@ -1,4 +1,5 @@
 import { env } from '#/config/env';
+import { api } from '#/lib/api';
 import i18n, { type Language } from '#/lib/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -26,7 +27,7 @@ type VlmAnalysisCreateStreamPayload = Pick<VlmAnalysisCreatePayload, 'file' | 'p
 /**
  * VLM Analyses Hook
  *
- * Analiz listesini getirir ve yeni görsel analizi oluşturur
+ * Analiz listesini getirir, yeni görsel analizi oluşturur ve analiz siler
  */
 export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
   const queryClient = useQueryClient();
@@ -101,6 +102,30 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
     },
   });
 
+  // ====================================================================
+  // 🗑️ DELETE
+  // ====================================================================
+  const deleteMutation = useMutation({
+    mutationFn: async (uuid: string) => {
+      const response = await api['vlm-analyses']({ uuid }).delete();
+
+      if (response.error) {
+        throw new Error(i18n.t('vlmAnalyses.deleteError'));
+      }
+
+      return response.data;
+    },
+    onSuccess: (_, uuid) => {
+      queryClient.removeQueries({ queryKey: vlmAnalysisKeys.detail(uuid) });
+      queryClient.invalidateQueries({ queryKey: vlmAnalysisKeys.lists() });
+      toast.success(i18n.t('vlmAnalyses.deleteSuccess'));
+    },
+    onError: (error) => {
+      console.error('Failed to delete VLM analysis:', error);
+      toast.error(error instanceof Error ? error.message : i18n.t('vlmAnalyses.deleteError'));
+    },
+  });
+
   // Geçici hatalarda aynı istek "Tekrar Dene" ile yeniden gönderilebilir
   const createStatus = (createMutation.error as { status?: number } | null)?.status;
   const canRetry =
@@ -116,10 +141,12 @@ export function useVlmAnalyses(filters?: VlmAnalysisFilters) {
     // Actions
     createVlmAnalysisAsync: createMutation.mutateAsync,
     resetCreate: createMutation.reset,
+    deleteVlmAnalysis: deleteMutation.mutate,
     refetch,
 
     // Mutation states
     isCreating: createMutation.isPending,
+    isDeleting: deleteMutation.isPending,
     createError: createMutation.error,
     canRetry,
   };

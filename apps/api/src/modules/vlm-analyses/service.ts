@@ -323,6 +323,24 @@ export abstract class VlmAnalysesService {
     }
   }
 
+  static async destroy(uuid: string, userId: string) {
+    try {
+      const vlmAnalysis = await this.show(uuid, userId);
+
+      const memory = await mastra.getAgent('vlmChatAgent').getMemory();
+      if (await memory?.getThreadById({ threadId: uuid })) {
+        await memory?.deleteThread(uuid);
+      }
+
+      // Fotoğraf silinince analiz ve arama parçaları da silinir (cascade)
+      await FileLibraryAssetsService.destroy(vlmAnalysis.imageAsset.uuid);
+
+      return vlmAnalysis;
+    } catch (error) {
+      throw this.handlePrismaError(error, 'delete');
+    }
+  }
+
   // Sohbetin hafızadaki bütün mesajlarını getirir; sohbetin id'si analizin uuid'sidir
   private static async recallMessages(uuid: string, userId: string) {
     const memory = await mastra.getAgent('vlmChatAgent').getMemory();

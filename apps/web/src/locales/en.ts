@@ -45,6 +45,8 @@ export const en: typeof tr = {
       'Your question was blocked by the safety filter. Please write a different question.',
     rateLimited: 'The analysis request limit has been reached. Please try again later.',
     serviceUnavailable: 'The analysis service is unavailable right now. Please try again shortly.',
+    deleteSuccess: 'Analysis deleted',
+    deleteError: 'The analysis could not be deleted',
     retry: 'Try Again',
     columns: {
       image: 'Image',
@@ -54,6 +56,14 @@ export const en: typeof tr = {
       actions: 'Actions',
       openMenu: 'Open menu',
       view: 'View',
+      delete: 'Delete',
+    },
+    delete: {
+      title: 'Delete Analysis',
+      description:
+        'The analysis will be deleted along with its photo and chat. This action cannot be undone.',
+      confirm: 'Delete',
+      cancel: 'Cancel',
     },
     upload: {
       description:

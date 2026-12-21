@@ -8,7 +8,7 @@ import {
 import { env } from '#/config/env';
 import i18n from '#/lib/i18n';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Eye, MoreHorizontal } from 'lucide-react';
+import { Eye, MoreHorizontal, Trash2 } from 'lucide-react';
 import type { VlmAnalysis } from '../types';
 
 // ====================================================================
@@ -16,6 +16,7 @@ import type { VlmAnalysis } from '../types';
 // ====================================================================
 export type VlmAnalysisActions = {
   onView?: (analysis: VlmAnalysis) => void;
+  onDelete?: (analysis: VlmAnalysis) => void;
 };
 
 // ====================================================================
@@ -90,6 +91,15 @@ export const createVlmAnalysisColumns = (
               <DropdownMenuItem onClick={() => actions.onView?.(analysis)}>
                 <Eye className="mr-2 h-4 w-4" />
                 {i18n.t('vlmAnalyses.columns.view')}
+              </DropdownMenuItem>
+            )}
+            {actions?.onDelete && (
+              <DropdownMenuItem
+                onClick={() => actions.onDelete?.(analysis)}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                {i18n.t('vlmAnalyses.columns.delete')}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

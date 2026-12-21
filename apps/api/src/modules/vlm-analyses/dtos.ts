@@ -66,6 +66,15 @@ export const vlmAnalysisCreateDto = {
   },
 } satisfies ControllerHook;
 
+export const vlmAnalysisDestroyDto = {
+  ...vlmAnalysisShowDto,
+  response: { 200: t.Object({ message: t.String() }), 404: errorResponseDto[404] },
+  detail: {
+    summary: 'Destroy',
+    description: 'Görsel analizini fotoğrafı ve sohbetiyle birlikte siler',
+  },
+} satisfies ControllerHook;
+
 export const vlmAnalysisMessageResponseDto = t.Object({
   id: t.String(),
   role: t.Union([t.Literal('user'), t.Literal('assistant')]),
