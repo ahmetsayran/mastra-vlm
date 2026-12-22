@@ -86,10 +86,9 @@ Veritabanımızdaki tabloların otomatik oluşması için terminale şu sırayla
 cd packages/database
 bun run prisma migrate dev
 bun run prisma generate
-bun run seeder:run
 cd ../..
 ```
-*(`seeder:run` komutu, giriş yapabilmeniz için varsayılan bir yönetici hesabı ve başlangıç verilerini oluşturur.)*
+*(İlk komut, giriş yapabilmeniz için varsayılan bir yönetici hesabını ve başlangıç verilerini de oluşturur.)*
 
 ---
 
@@ -104,7 +103,7 @@ bun run dev
 Ekranda birkaç yazı belirecek ve yeşil yazılar göreceksiniz.
 - **Siteye Girmek İçin:** Tarayıcınızda `http://localhost:5173` adresine gidin.
 - (Eğer her şey tamamsa karşınıza giriş ekranı çıkacaktır.)
-- **Giriş Yapmak İçin:** Seed adımının oluşturduğu varsayılan yönetici hesabını kullanın. E-posta ve şifresi `apps/api/src/seeders/system-initialization.seeder.ts` dosyasında yazar.
+- **Giriş Yapmak İçin:** Adım 4'te oluşan varsayılan yönetici hesabını kullanın. E-posta ve şifresi `apps/api/src/seeders/system-initialization.seeder.ts` dosyasında yazar.
 - **Fotoğraf Analizi:** Giriş yaptıktan sonra soldaki menüden **Fotoğraf Analizi**'ne tıklayın, **Yeni Analiz** ile bir fotoğraf (JPEG, PNG, WEBP, GIF; en fazla 10MB) yükleyin.
 - **Sohbet:** Listeden bir analize tıklayın; detay sayfasındaki **Sohbet** kutusundan fotoğraf hakkında soru sorun.
 - **Mastra Studio (isteğe bağlı):** Ajanı tek başına denemek için `cd apps/api && bun run mastra:dev` çalıştırın ve `http://localhost:4111` adresine gidin.
