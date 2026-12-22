@@ -107,6 +107,7 @@ Ekranda birkaç yazı belirecek ve yeşil yazılar göreceksiniz.
 - **Fotoğraf Analizi:** Giriş yaptıktan sonra soldaki menüden **Fotoğraf Analizi**'ne tıklayın, **Yeni Analiz** ile bir fotoğraf (JPEG, PNG, WEBP, GIF; en fazla 10MB) yükleyin.
 - **Sohbet:** Listeden bir analize tıklayın; detay sayfasındaki **Sohbet** kutusundan fotoğraf hakkında soru sorun.
 - **Mastra Studio (isteğe bağlı):** Ajanı tek başına denemek için `cd apps/api && bun run mastra:dev` çalıştırın ve `http://localhost:4111` adresine gidin.
+- **Testler (isteğe bağlı):** `cd apps/api && bun run test` çalıştırın. Testler yapay zekâ modeline istek göndermez.
 
 ---
 

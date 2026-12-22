@@ -12,6 +12,7 @@
     "dev": "dotenvx run --quiet -f ../../config/apps/api/.env -- nodemon",
     "serve": "dotenvx run --quiet -f ../../config/apps/api/.env -- bun run dev",
     "start": "dotenvx run --quiet -f ../../config/apps/api/.env -- bun ../../dist/apps/api/index.js",
+    "test": "dotenvx run --quiet -f ../../config/apps/api/.env -- bun test",
     "prisma": "cd ../../packages/database && bun run prisma",
     "mastra:dev": "cross-env PORT=4111 dotenvx run --quiet -f ../../config/apps/api/.env -- mastra dev"
   },
