@@ -47,6 +47,8 @@ export const en: typeof tr = {
     serviceUnavailable: 'The analysis service is unavailable right now. Please try again shortly.',
     deleteSuccess: 'Analysis deleted',
     deleteError: 'The analysis could not be deleted',
+    embedSuccess: 'The analysis is ready for search',
+    embedError: 'The analysis could not be prepared for search. Please try again later.',
     retry: 'Try Again',
     columns: {
       image: 'Image',
@@ -105,6 +107,7 @@ export const en: typeof tr = {
       title: 'Analysis Detail',
       back: 'Back',
       model: 'Model',
+      notSearchable: 'This analysis is not ready for history search yet.',
     },
     chat: {
       title: 'Chat',

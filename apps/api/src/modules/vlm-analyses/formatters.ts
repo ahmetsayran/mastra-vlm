@@ -5,7 +5,12 @@ import { vlmAnalysisMessageResponseDto, vlmAnalysisResponseDto } from './dtos';
 import type { VlmAnalysisMessageResponse, VlmAnalysisShowResponse } from './types';
 
 export abstract class VlmAnalysisFormatter {
-  static response(data: VlmAnalysis & { imageAsset: { uuid: string; path: string } }) {
+  static response(
+    data: VlmAnalysis & {
+      imageAsset: { uuid: string; path: string };
+      _count: { chunks: number };
+    },
+  ) {
     const convertedData = BaseFormatter.convertData<VlmAnalysisShowResponse>(
       {
         ...data,
@@ -13,6 +18,7 @@ export abstract class VlmAnalysisFormatter {
           uuid: data.imageAsset.uuid,
           path: data.imageAsset.path,
         },
+        isSearchable: data._count.chunks > 0,
       },
       vlmAnalysisResponseDto,
     );

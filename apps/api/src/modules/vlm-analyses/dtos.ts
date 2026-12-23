@@ -12,6 +12,8 @@ export const vlmAnalysisResponseDto = t.Composite([
       uuid: t.String(),
       path: t.String(),
     }),
+    // Arama hazırlığı bitti mi (sohbet, geçmiş analizlerde bu parçalarla arama yapar)
+    isSearchable: t.Boolean(),
   }),
 ]);
 
@@ -72,6 +74,21 @@ export const vlmAnalysisDestroyDto = {
   detail: {
     summary: 'Destroy',
     description: 'Görsel analizini fotoğrafı ve sohbetiyle birlikte siler',
+  },
+} satisfies ControllerHook;
+
+export const vlmAnalysisEmbedDto = {
+  ...vlmAnalysisShowDto,
+  response: {
+    200: t.Object({ message: t.String() }),
+    404: errorResponseDto[404],
+    429: errorResponseDto[429],
+    502: errorResponseDto[502],
+    503: errorResponseDto[503],
+  },
+  detail: {
+    summary: 'Embed',
+    description: 'Görsel analizinin arama hazırlığını tekrar dener',
   },
 } satisfies ControllerHook;
 

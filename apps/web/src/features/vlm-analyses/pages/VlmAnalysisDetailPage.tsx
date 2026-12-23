@@ -7,6 +7,7 @@ import { Button } from '#/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card';
 import { Skeleton } from '#/components/ui/skeleton';
 import { env } from '#/config/env';
+import { IconRefresh } from '@tabler/icons-react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,7 @@ export default function VlmAnalysisDetailPage() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
-  const { vlmAnalysis, isLoading } = useVlmAnalysis(uuid);
+  const { vlmAnalysis, isLoading, embedVlmAnalysis, isEmbedding } = useVlmAnalysis(uuid);
 
   return (
     <>
@@ -73,6 +74,23 @@ export default function VlmAnalysisDetailPage() {
                       {t('vlmAnalyses.detail.model')}: {vlmAnalysis.model} ·{' '}
                       {new Date(vlmAnalysis.createdAt).toLocaleString(i18n.language)}
                     </p>
+                    {/* Arama hazırlığı arka planda yapılamadıysa buradan tekrar denenir */}
+                    {!vlmAnalysis.isSearchable && (
+                      <div className="flex items-center justify-between gap-4">
+                        <p className="text-sm text-muted-foreground">
+                          {t('vlmAnalyses.detail.notSearchable')}
+                        </p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => embedVlmAnalysis()}
+                          disabled={isEmbedding}
+                        >
+                          <IconRefresh size={18} />
+                          {t('vlmAnalyses.retry')}
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 

@@ -44,6 +44,8 @@ export const tr = {
     serviceUnavailable: 'Analiz servisine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.',
     deleteSuccess: 'Analiz silindi',
     deleteError: 'Analiz silinemedi',
+    embedSuccess: 'Arama hazırlığı tamamlandı',
+    embedError: 'Arama hazırlığı yapılamadı. Lütfen daha sonra tekrar deneyin.',
     retry: 'Tekrar Dene',
     columns: {
       image: 'Görsel',
@@ -101,6 +103,7 @@ export const tr = {
       title: 'Analiz Detayı',
       back: 'Geri',
       model: 'Model',
+      notSearchable: 'Bu analiz geçmiş aramasına henüz hazır değil.',
     },
     chat: {
       title: 'Sohbet',

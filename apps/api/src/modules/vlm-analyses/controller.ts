@@ -8,6 +8,7 @@ import { vlmAnalysesCron } from './cron';
 import {
   vlmAnalysisCreateDto,
   vlmAnalysisDestroyDto,
+  vlmAnalysisEmbedDto,
   vlmAnalysisIndexDto,
   vlmAnalysisMessageCreateDto,
   vlmAnalysisMessageIndexDto,
@@ -82,6 +83,23 @@ const app = new Elysia({ prefix: '/vlm-analyses', tags: ['VLM Analysis'] })
         entityType: AuditLogEntity.VLM_ANALYSIS,
         getEntityUuid: ({ params }) => params.uuid!,
         getDescription: () => 'Görsel analizi silindi',
+      }),
+    ),
+  )
+  .post(
+    '/:uuid/embed',
+    async ({ params, user }) => {
+      await VlmAnalysesService.embed(params.uuid, user.id);
+      return { message: 'Arama hazırlığı tamamlandı' };
+    },
+    dtoWithMiddlewares(
+      vlmAnalysisEmbedDto,
+      withPermission(PERMISSIONS.VLM.USE),
+      withAuditLog({
+        actionType: AuditLogAction.UPDATE,
+        entityType: AuditLogEntity.VLM_ANALYSIS,
+        getEntityUuid: ({ params }) => params.uuid!,
+        getDescription: () => 'Görsel analizinin arama hazırlığı tekrar denendi',
       }),
     ),
   )

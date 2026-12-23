@@ -37,11 +37,16 @@ const DEFAULT_PROMPTS = {
   en: 'Analyze this photo in detail.',
 } as const;
 
-const imageAssetSelect = {
+const vlmAnalysisInclude = {
   imageAsset: {
     select: {
       uuid: true,
       path: true,
+    },
+  },
+  _count: {
+    select: {
+      chunks: true,
     },
   },
 } as const;
@@ -118,7 +123,7 @@ export abstract class VlmAnalysesService {
           skip,
           take: perPage,
           orderBy: { createdAt: 'desc' },
-          include: imageAssetSelect,
+          include: vlmAnalysisInclude,
         }),
         prisma.vlmAnalysis.count({ where }),
       ]);
@@ -133,7 +138,7 @@ export abstract class VlmAnalysesService {
     try {
       const vlmAnalysis = await prisma.vlmAnalysis.findFirst({
         where: { uuid, createdById: userId, deletedAt: null },
-        include: imageAssetSelect,
+        include: vlmAnalysisInclude,
       });
 
       if (!vlmAnalysis) {
@@ -477,8 +482,20 @@ export abstract class VlmAnalysesService {
     }
   }
 
-  // Parçaları oluşturulmamış analizleri 50'şerlik gruplarla parçalara böler ve vektöre çevirir
-  static async embedMissing() {
+  // Arka planda yapılamayan arama hazırlığını tek bir analiz için tekrar dener
+  static async embed(uuid: string, userId: string) {
+    // Analiz kullanıcıya ait değilse 404 döner
+    await this.show(uuid, userId);
+
+    try {
+      await this.embedMissing(uuid);
+    } catch (error) {
+      this.handleAgentError(error, false, 'Arama hazırlığı yapılamadı');
+    }
+  }
+
+  // Parçaları oluşturulmamış analizleri 50'şerlik gruplarla parçalara böler ve vektöre çevirir; uuid verilirse yalnızca o analizi işler
+  static async embedMissing(uuid: string | null = null) {
     let count = 0;
 
     while (true) {
@@ -494,7 +511,7 @@ export abstract class VlmAnalysesService {
               NULLIF("output"->>'visibleText', '')
             ) AS "text"
           FROM "vlm_analyses"
-          WHERE "deleted_at" IS NULL AND NOT EXISTS (
+          WHERE "deleted_at" IS NULL AND (${uuid}::text IS NULL OR "uuid" = ${uuid}) AND NOT EXISTS (
             SELECT 1 FROM "vlm_analysis_chunks" WHERE "vlm_analysis_id" = "vlm_analyses"."id"
           )
         ) AS "pending"
