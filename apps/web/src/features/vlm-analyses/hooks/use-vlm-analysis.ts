@@ -18,6 +18,8 @@ export function useVlmAnalysis(uuid: string) {
   } = useQuery({
     ...vlmAnalysisQueryOptions(uuid),
     enabled: !!uuid,
+    // Arama hazırlığı arka planda bitene kadar analiz 5 saniyede bir yenilenir
+    refetchInterval: ({ state }) => (state.data?.isSearchable === false ? 5000 : false),
   });
 
   // ====================================================================
